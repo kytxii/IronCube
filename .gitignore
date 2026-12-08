@@ -35,3 +35,6 @@ replay_*.log
 
 # stonecutter generated per-version subprojects (derived from root src/)
 versions/
+
+# local MCP server config
+.mcp.json

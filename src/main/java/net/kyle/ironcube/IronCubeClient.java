@@ -1,0 +1,12 @@
+package net.kyle.ironcube;
+
+import net.kyle.ironcube.platform.PlatformClient;
+import net.kyle.ironcube.registry.ModScreenHandlers;
+import net.kyle.ironcube.screen.SamSiteScreen;
+
+/** Common client setup, called by each loader's client entrypoint. */
+public class IronCubeClient {
+	public static void init() {
+		PlatformClient.registerScreen(ModScreenHandlers.SAM_SITE, SamSiteScreen::new);
+	}
+}
