@@ -1,0 +1,32 @@
+modLoader = "javafml"
+loaderVersion = "[1,)"
+license = "CC-BY-NC-SA-4.0"
+issueTrackerURL = "https://github.com/kytxii/IronCube/issues"
+
+[[mods]]
+modId = "ironcube"
+version = "${version}"
+displayName = "IronCube"
+authors = "Karlito"
+description = '''A Rust-style SAM site that shoots phantoms out of the sky. Overkill QoL.'''
+
+[[dependencies.ironcube]]
+modId = "${loader}"
+${required}
+versionRange = "${loader_range}"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ironcube]]
+modId = "minecraft"
+${required}
+versionRange = "[1.21.1,1.21.2)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies.ironcube]]
+modId = "geckolib"
+${required}
+versionRange = "[${geckolib_version},)"
+ordering = "AFTER"
+side = "BOTH"

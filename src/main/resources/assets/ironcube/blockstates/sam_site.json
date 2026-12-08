@@ -1,0 +1,5 @@
+{
+  "variants": {
+    "": { "model": "ironcube:block/sam_site" }
+  }
+}
