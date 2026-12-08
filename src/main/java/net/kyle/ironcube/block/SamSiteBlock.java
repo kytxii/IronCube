@@ -3,10 +3,13 @@ package net.kyle.ironcube.block;
 import com.mojang.serialization.MapCodec;
 import net.kyle.ironcube.block.entity.SamSiteBlockEntity;
 import net.kyle.ironcube.platform.PlatformMenus;
+import net.kyle.ironcube.registry.ModBlockEntities;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.block.entity.BlockEntityTicker;
+import net.minecraft.block.entity.BlockEntityType;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ItemScatterer;
@@ -29,6 +32,12 @@ public class SamSiteBlock extends BlockWithEntity {
 	@Override
 	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
 		return new SamSiteBlockEntity(pos, state);
+	}
+
+	/** Targeting runs on the server only; the client reads the synced target. */
+	@Override
+	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
+		return world.isClient ? null : validateTicker(type, ModBlockEntities.SAM_SITE, SamSiteBlockEntity::serverTick);
 	}
 
 	@Override
