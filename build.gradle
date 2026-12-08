@@ -1,0 +1,96 @@
+plugins {
+	id 'dev.architectury.loom-remap' version "${loom_version}"
+}
+
+// Stonecutter gives us the MC version; the loader is the node-name suffix ("1.21.1-neoforge" -> "neoforge").
+def mcVersion = stonecutter.current.version
+def loader = project.name.tokenize('-')[1]
+
+// Lets source fork per loader with `//? if fabric`, `//? if forge`, `//? if neoforge`.
+stonecutter.constants.match(loader, 'fabric', 'forge', 'neoforge')
+
+version = "${project.mod_version}+${mcVersion}-${loader}"
+group = project.maven_group
+
+repositories {
+	maven { url 'https://maven.neoforged.net/releases/' }
+	maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${mcVersion}"
+	if (loader == 'neoforge') {
+		mappings loom.layered {
+			it.mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+			it.mappings "dev.architectury:yarn-mappings-patch-neoforge:${project.neo_yarn_patch}"
+		}
+	} else {
+		mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	}
+
+	if (loader == 'fabric') {
+		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	} else if (loader == 'forge') {
+		forge "net.minecraftforge:forge:${mcVersion}-${project.forge_version}"
+		// GeckoLib jar-in-jars MixinExtras, which Forge dev runs do not unpack.
+		modRuntimeOnly "io.github.llamalad7:mixinextras-forge:0.5.3"
+		forgeRuntimeLibrary "io.github.llamalad7:mixinextras-common:0.5.3"
+	} else if (loader == 'neoforge') {
+		neoForge "net.neoforged:neoforge:${project.neoforge_version}"
+	}
+
+	// Its POM drags jopt-simple in as a "mod", which duplicates it on Forge's module layer.
+	modImplementation("software.bernie.geckolib:geckolib-${loader}-${mcVersion}:${project.geckolib_version}") { exclude group: 'net.sf.jopt-simple' }
+}
+
+processResources {
+	def props = [
+		version         : version,
+		loader          : loader,
+		// NeoForge "[21.1,)", Forge "[52,)"
+		loader_range    : loader == 'neoforge' ? "[${project.neoforge_version.tokenize('.')[0..1].join('.')},)"
+		                : loader == 'forge' ? "[${project.forge_version.tokenize('.')[0]},)" : '',
+		// NeoForge renamed the dependency flag; Forge still uses `mandatory`
+		required        : loader == 'neoforge' ? 'type = "required"' : 'mandatory = true',
+		geckolib_version: project.geckolib_version
+	]
+	inputs.properties props
+
+	filesMatching(['fabric.mod.json', 'META-INF/neoforge.mods.toml']) {
+		expand props
+	}
+	// Only Forge needs pack.mcmeta to load the mod's resources.
+	if (loader != 'forge') {
+		exclude 'pack.mcmeta'
+	}
+	// One toml serves Forge and NeoForge; Forge reads the older file name.
+	if (loader == 'fabric') {
+		exclude 'META-INF/neoforge.mods.toml'
+	} else {
+		exclude 'fabric.mod.json'
+		if (loader == 'forge') {
+			filesMatching('META-INF/neoforge.mods.toml') { name = 'mods.toml' }
+		}
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.release = 21
+}
+
+tasks.withType(JavaExec).configureEach {
+	javaLauncher = javaToolchains.launcherFor {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+// Name every jar "ironcube-<modver>+<mcver>-<loader>.jar".
+base {
+	archivesName = rootProject.name
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+}

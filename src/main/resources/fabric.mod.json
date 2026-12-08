@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "id": "ironcube",
+  "version": "${version}",
+  "name": "IronCube",
+  "description": "A Rust-style SAM site that shoots phantoms out of the sky. Overkill QoL.",
+  "authors": ["Karlito"],
+  "contact": {
+    "sources": "https://github.com/kytxii/IronCube"
+  },
+  "license": "CC-BY-NC-SA-4.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["net.kyle.ironcube.platform.fabric.IronCubeFabric"]
+  },
+  "depends": {
+    "fabricloader": ">=0.19.2",
+    "minecraft": "~1.21.1",
+    "java": ">=21",
+    "fabric-api": "*",
+    "geckolib": ">=${geckolib_version}"
+  }
+}

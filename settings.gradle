@@ -1,0 +1,32 @@
+pluginManagement {
+	repositories {
+		maven { url = 'https://maven.fabricmc.net/' }
+		maven { url = 'https://maven.architectury.dev/' }
+		maven { url = 'https://maven.minecraftforge.net/' }
+		maven { url = 'https://maven.neoforged.net/releases/' }
+		maven { url = 'https://maven.kikugie.dev/releases' }
+		maven { url = 'https://maven.kikugie.dev/snapshots' }
+		gradlePluginPortal()
+		mavenCentral()
+	}
+}
+
+plugins {
+	// Stonecutter: one subproject per "<mc>-<loader>" node, all built from the root src/.
+	id 'dev.kikugie.stonecutter' version '0.9.6'
+}
+
+stonecutter {
+	create(rootProject) {
+		['neoforge', 'forge', 'fabric'].each { version("1.21.1-$it", '1.21.1') }
+		vcsVersion = '1.21.1-neoforge'
+	}
+}
+
+// Architectury Loom picks its platform from `loom.platform`; derive it from the node name.
+gradle.beforeProject { p ->
+	def loader = p.name.tokenize('-')[1]
+	if (loader) p.ext.set('loom.platform', loader)
+}
+
+rootProject.name = 'ironcube'
