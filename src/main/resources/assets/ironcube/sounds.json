@@ -1,0 +1,65 @@
+{
+  "entity.sam_rocket.flight": {
+    "subtitle": "subtitles.ironcube.entity.sam_rocket.flight",
+    "sounds": [
+      {
+        "name": "minecraft:mob/breeze/idle_air1",
+        "pitch": 0.5,
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air2",
+        "pitch": 0.5,
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air3",
+        "pitch": 0.5,
+        "volume": 0.5,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:mob/breeze/idle_air4",
+        "pitch": 0.5,
+        "volume": 0.5,
+        "attenuation_distance": 64
+      }
+    ]
+  },
+  "block.sam_site.launch": {
+    "subtitle": "subtitles.ironcube.block.sam_site.launch",
+    "sounds": [
+      {
+        "name": "minecraft:entity.iron_golem.step",
+        "type": "event",
+        "pitch": 0.75,
+        "volume": 1
+      }
+    ]
+  },
+  "entity.sam_rocket.explode": {
+    "subtitle": "subtitles.ironcube.entity.sam_rocket.explode",
+    "sounds": [
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst1",
+        "pitch": 0.55,
+        "volume": 0.25,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst2",
+        "pitch": 0.55,
+        "volume": 0.25,
+        "attenuation_distance": 64
+      },
+      {
+        "name": "minecraft:entity/wind_charge/wind_burst3",
+        "pitch": 0.55,
+        "volume": 0.25,
+        "attenuation_distance": 64
+      }
+    ]
+  }
+}

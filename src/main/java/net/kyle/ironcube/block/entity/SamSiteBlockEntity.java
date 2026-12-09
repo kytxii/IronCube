@@ -1,6 +1,8 @@
 package net.kyle.ironcube.block.entity;
 
+import net.kyle.ironcube.entity.SamRocketEntity;
 import net.kyle.ironcube.registry.ModBlockEntities;
+import net.kyle.ironcube.registry.ModSounds;
 import net.kyle.ironcube.screen.SamSiteScreenHandler;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
@@ -16,6 +18,7 @@ import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
@@ -47,10 +50,17 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity implements 
 	private static final RawAnimation LAUNCH = RawAnimation.begin().thenPlay("animation.launch");
 	private static final int SCAN_INTERVAL = 10;
 	private static final int NO_TARGET = -1;
+	/** Ticks between launches: 2 seconds, a multiple of SCAN_INTERVAL. */
+	private static final int FIRE_INTERVAL = 40;
+	/** Kills are credited to the nearest player within this many blocks. */
+	private static final double CREDIT_RANGE = 64;
+	/** Volume above 1 widens how far the launch can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
+	private static final float LAUNCH_SOUND_VOLUME = 4;
 
 	private DefaultedList<ItemStack> ammo = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	// Entity id, not saved with the world: the first scan after loading finds the target again.
 	private int targetId = NO_TARGET;
+	private long nextFireTime;
 	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 	/** Client-side smoothed aim, in model-space radians. */
 	public final Aim aim = new Aim();
@@ -63,6 +73,32 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity implements 
 		// Stagger turrets so they do not all scan on the same tick.
 		if ((world.getTime() + pos.hashCode()) % SCAN_INTERVAL != 0) return;
 		samSite.setTarget(samSite.findTarget(world));
+		samSite.tryFire(world);
+	}
+
+	/** Launches one rocket at the locked target, spending one firework from the ammo. */
+	private void tryFire(World world) {
+		Entity target = getTarget();
+		if (target == null || world.getTime() < nextFireTime) return;
+		for (ItemStack stack : ammo) {
+			if (stack.isEmpty()) continue;
+			stack.decrement(1);
+			Vec3d head = getHeadPos();
+			Vec3d direction = target.getBoundingBox().getCenter().subtract(head).normalize();
+			// Start one block out along the aim so the rocket clears this turret's own blocks.
+			SamRocketEntity rocket = SamRocketEntity.create(world, head.add(direction), direction, target);
+			// A player as owner makes the kill count as theirs, which phantom membrane drops require.
+			rocket.setOwner(world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false));
+			world.spawnEntity(rocket);
+			// Played twice at once: one sound is capped at full volume and this sample is quiet, so stacking makes it louder.
+			for (int i = 0; i < 2; i++) {
+				world.playSound(null, head.x, head.y, head.z, ModSounds.SAM_SITE_LAUNCH, SoundCategory.BLOCKS, LAUNCH_SOUND_VOLUME, 1);
+			}
+			triggerAnim(FIRE_CONTROLLER, LAUNCH_ANIM);
+			nextFireTime = world.getTime() + FIRE_INTERVAL;
+			markDirty();
+			return;
+		}
 	}
 
 	private Entity findTarget(World world) {
