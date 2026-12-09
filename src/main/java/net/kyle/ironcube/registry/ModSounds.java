@@ -10,11 +10,15 @@ public class ModSounds {
 	public static SoundEvent SAM_ROCKET_FLIGHT;
 	public static SoundEvent SAM_ROCKET_EXPLODE;
 	public static SoundEvent SAM_SITE_LAUNCH;
+	public static SoundEvent CRAM_GUN_SHOOT;
+	public static SoundEvent CRAM_GUN_IMPACT;
 
 	public static void register() {
 		SAM_ROCKET_FLIGHT = register("entity.sam_rocket.flight");
 		SAM_ROCKET_EXPLODE = register("entity.sam_rocket.explode");
 		SAM_SITE_LAUNCH = register("block.sam_site.launch");
+		CRAM_GUN_SHOOT = register("block.cram_gun.shoot");
+		CRAM_GUN_IMPACT = register("block.cram_gun.impact");
 	}
 
 	private static SoundEvent register(String path) {

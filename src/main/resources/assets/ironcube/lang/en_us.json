@@ -2,5 +2,7 @@
   "block.ironcube.sam_site": "SAM Site",
   "container.ironcube.sam_site": "SAM Site",
   "block.ironcube.cram_gun": "C-RAM Gun",
-  "container.ironcube.cram_gun": "C-RAM Gun"
+  "container.ironcube.cram_gun": "C-RAM Gun",
+  "subtitles.ironcube.block.cram_gun.shoot": "C-RAM gun fires",
+  "subtitles.ironcube.block.cram_gun.impact": "C-RAM rounds impact"
 }

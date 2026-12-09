@@ -61,5 +61,27 @@
         "attenuation_distance": 64
       }
     ]
+  },
+  "block.cram_gun.shoot": {
+    "subtitle": "subtitles.ironcube.block.cram_gun.shoot",
+    "sounds": [
+      {
+        "name": "minecraft:block.dispenser.launch",
+        "type": "event",
+        "pitch": 1.8,
+        "volume": 1
+      }
+    ]
+  },
+  "block.cram_gun.impact": {
+    "subtitle": "subtitles.ironcube.block.cram_gun.impact",
+    "sounds": [
+      {
+        "name": "minecraft:entity.arrow.hit",
+        "type": "event",
+        "pitch": 1.5,
+        "volume": 0.5
+      }
+    ]
   }
 }

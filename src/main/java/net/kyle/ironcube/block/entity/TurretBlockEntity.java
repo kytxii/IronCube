@@ -63,7 +63,7 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 	}
 
 	/** In range, at or above the horizon, and in line of sight from the head. */
-	private boolean canTarget(World world, Entity target) {
+	protected boolean canTarget(World world, Entity target) {
 		if (!target.isAlive() || target.isRemoved()) return false;
 		Vec3d head = getHeadPos();
 		Vec3d aim = target.getBoundingBox().getCenter();
