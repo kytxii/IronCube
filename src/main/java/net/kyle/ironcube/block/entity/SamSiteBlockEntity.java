@@ -18,27 +18,42 @@ import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.Comparator;
 
 /** Holds the SAM site's firework rocket ammo and picks the phantom it aims at. */
-public class SamSiteBlockEntity extends LockableContainerBlockEntity {
+public class SamSiteBlockEntity extends LockableContainerBlockEntity implements GeoBlockEntity {
 	public static final int SIZE = 5;
 	public static final double RANGE = 48;
-	/** Firing height above the block origin; the model's pitch pivot sits here too (#4). */
-	public static final double HEAD_HEIGHT = 1.0;
+	/** Firing height above the block origin: the model's launcher pitch pivot (25 px). */
+	public static final double HEAD_HEIGHT = 25 / 16.0;
+	/** Controller and trigger names for the launch recoil, fired with triggerAnim (#5). */
+	public static final String FIRE_CONTROLLER = "fire";
+	public static final String LAUNCH_ANIM = "launch";
+	private static final RawAnimation IDLE_SCAN = RawAnimation.begin().thenLoop("animation.idle_scan");
+	private static final RawAnimation LAUNCH = RawAnimation.begin().thenPlay("animation.launch");
 	private static final int SCAN_INTERVAL = 10;
 	private static final int NO_TARGET = -1;
 
 	private DefaultedList<ItemStack> ammo = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	// Entity id, not saved with the world: the first scan after loading finds the target again.
 	private int targetId = NO_TARGET;
+	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+	/** Client-side smoothed aim, in model-space radians. */
+	public final Aim aim = new Aim();
 
 	public SamSiteBlockEntity(BlockPos pos, BlockState state) {
 		super(ModBlockEntities.SAM_SITE, pos, state);
@@ -67,15 +82,19 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity {
 		Vec3d head = getHeadPos();
 		Vec3d aim = target.getBoundingBox().getCenter();
 		if (aim.y < head.y || aim.squaredDistanceTo(head) > RANGE * RANGE) return false;
-		return world.raycast(new RaycastContext(head, aim, RaycastContext.ShapeType.COLLIDER,
-			RaycastContext.FluidHandling.NONE, ShapeContext.absent())).getType() == HitResult.Type.MISS;
+		// The head sits inside the turret's own top block, so skip both of its blocks.
+		BlockHitResult hit = BlockView.raycast(head, aim, null, (ignored, blockPos) -> {
+			if (blockPos.equals(pos) || blockPos.equals(pos.up())) return null;
+			BlockState state = world.getBlockState(blockPos);
+			return world.raycastBlock(head, aim, blockPos, state.getCollisionShape(world, blockPos, ShapeContext.absent()), state);
+		}, ignored -> null);
+		return hit == null;
 	}
 
 	private void setTarget(Entity target) {
 		int id = target == null ? NO_TARGET : target.getId();
 		if (id == targetId) return;
-		targetId = id;
-		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+		targetId = id;		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), 3);
 	}
 
 	/** The locked phantom, or null. Works on both sides; the id is synced to clients. */
@@ -115,6 +134,54 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity {
 		NbtCompound nbt = new NbtCompound();
 		nbt.putInt("Target", targetId);
 		return nbt;
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(this, "scan", 10,
+			state -> getTarget() == null ? state.setAndContinue(IDLE_SCAN) : PlayState.STOP));
+		controllers.add(new AnimationController<>(this, FIRE_CONTROLLER, 0, state -> PlayState.STOP)
+			.triggerableAnim(LAUNCH_ANIM, LAUNCH));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return animationCache;
+	}
+
+	//? if forge {
+	/*// The model is 2 blocks tall; don't cull it when only the top half is on screen.
+	@Override
+	public Box getRenderBoundingBox() {
+		return new Box(pos).stretch(0, 1, 0);
+	}
+	*///?}
+
+	/** Eases the rendered aim toward the target so the head turns instead of snapping. */
+	public static class Aim {
+		public float yaw, pitch;
+		private boolean active;
+		private long lastNanos;
+
+		/** Starts from the bones' current (idle) pose the first frame a target appears. */
+		public void follow(float fromYaw, float fromPitch, float toYaw, float toPitch, float rate) {
+			long now = System.nanoTime();
+			if (!active) {
+				yaw = fromYaw;
+				pitch = fromPitch;
+				active = true;
+				lastNanos = now;
+			}
+			float dt = Math.min((now - lastNanos) / 1e9f, 0.1f);
+			lastNanos = now;
+			float t = 1 - (float) Math.exp(-rate * dt);
+			yaw += MathHelper.wrapDegrees((toYaw - yaw) * MathHelper.DEGREES_PER_RADIAN) * MathHelper.RADIANS_PER_DEGREE * t;
+			pitch += (toPitch - pitch) * t;
+		}
+
+		public void reset() {
+			active = false;
+		}
 	}
 
 	@Override

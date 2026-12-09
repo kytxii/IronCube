@@ -1,6 +1,8 @@
 package net.kyle.ironcube;
 
+import net.kyle.ironcube.client.SamSiteRenderer;
 import net.kyle.ironcube.platform.PlatformClient;
+import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModScreenHandlers;
 import net.kyle.ironcube.screen.SamSiteScreen;
 
@@ -8,5 +10,6 @@ import net.kyle.ironcube.screen.SamSiteScreen;
 public class IronCubeClient {
 	public static void init() {
 		PlatformClient.registerScreen(ModScreenHandlers.SAM_SITE, SamSiteScreen::new);
+		PlatformClient.registerBlockEntityRenderer(ModBlockEntities.SAM_SITE, context -> new SamSiteRenderer());
 	}
 }
