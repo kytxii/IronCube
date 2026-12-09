@@ -16,8 +16,10 @@ import net.minecraft.nbt.NbtCompound;
 import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.util.collection.DefaultedList;
@@ -95,6 +97,11 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity implements 
 				world.playSound(null, head.x, head.y, head.z, ModSounds.SAM_SITE_LAUNCH, SoundCategory.BLOCKS, LAUNCH_SOUND_VOLUME, 1);
 			}
 			triggerAnim(FIRE_CONTROLLER, LAUNCH_ANIM);
+			if (world instanceof ServerWorld serverWorld) {
+				Vec3d muzzle = head.add(direction.multiply(0.9));
+				serverWorld.spawnParticles(ParticleTypes.LARGE_SMOKE, muzzle.x, muzzle.y, muzzle.z, 10, 0.15, 0.15, 0.15, 0.03);
+				serverWorld.spawnParticles(ParticleTypes.FLAME, muzzle.x, muzzle.y, muzzle.z, 4, 0.1, 0.1, 0.1, 0.02);
+			}
 			nextFireTime = world.getTime() + FIRE_INTERVAL;
 			markDirty();
 			return;
@@ -130,7 +137,8 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity implements 
 	private void setTarget(Entity target) {
 		int id = target == null ? NO_TARGET : target.getId();
 		if (id == targetId) return;
-		targetId = id;		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+		targetId = id;
+		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), 3);
 	}
 
 	/** The locked phantom, or null. Works on both sides; the id is synced to clients. */

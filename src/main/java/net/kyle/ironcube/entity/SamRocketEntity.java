@@ -80,6 +80,7 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 		super.tick();
 		if (getWorld().isClient) {
 			if (age == 1) SamRocketSoundInstance.start(this);
+			spawnTrail();
 		} else {
 			steer();
 			HitResult hit = ProjectileUtil.getCollision(this, this::canHit);
@@ -94,6 +95,16 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 		}
 		setPosition(getPos().add(getVelocity()));
 		faceVelocity();
+	}
+
+	/** Smoke and flame behind the rocket; alwaysSpawn skips the 32-block particle cutoff so the trail shows from far away. */
+	private void spawnTrail() {
+		Vec3d velocity = getVelocity();
+		for (int i = 0; i < 2; i++) {
+			Vec3d at = getPos().subtract(velocity.multiply(i * 0.5));
+			getWorld().addParticle(ParticleTypes.LARGE_SMOKE, true, at.x, at.y + 0.125, at.z, 0, 0, 0);
+		}
+		getWorld().addParticle(ParticleTypes.FLAME, true, getX(), getY() + 0.125, getZ(), 0, 0, 0);
 	}
 
 	/** Turns the velocity toward the target by at most TURN_RATE this tick. */
