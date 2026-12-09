@@ -6,11 +6,11 @@ import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-/** Placeholder GUI: the vanilla hopper background fits the five ammo slots. */
-public class SamSiteScreen extends HandledScreen<SamSiteScreenHandler> {
+/** Placeholder GUI for the turrets' five ammo slots: the vanilla hopper background fits. */
+public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 	private static final Identifier TEXTURE = Identifier.ofVanilla("textures/gui/container/hopper.png");
 
-	public SamSiteScreen(SamSiteScreenHandler handler, PlayerInventory inventory, Text title) {
+	public AmmoScreen(T handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
 		backgroundHeight = 133;
 		playerInventoryTitleY = backgroundHeight - 94;

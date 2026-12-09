@@ -1,0 +1,33 @@
+package net.kyle.ironcube.block;
+
+import com.mojang.serialization.MapCodec;
+import net.kyle.ironcube.block.entity.CramGunBlockEntity;
+import net.kyle.ironcube.registry.ModBlocks;
+import net.minecraft.block.Block;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.BlockWithEntity;
+import net.minecraft.block.entity.BlockEntity;
+import net.minecraft.util.math.BlockPos;
+
+public class CramGunBlock extends TurretBlock {
+	public static final MapCodec<CramGunBlock> CODEC = createCodec(CramGunBlock::new);
+
+	public CramGunBlock(Settings settings) {
+		super(settings);
+	}
+
+	@Override
+	protected MapCodec<? extends BlockWithEntity> getCodec() {
+		return CODEC;
+	}
+
+	@Override
+	protected Block getTopBlock() {
+		return ModBlocks.CRAM_GUN_TOP;
+	}
+
+	@Override
+	public BlockEntity createBlockEntity(BlockPos pos, BlockState state) {
+		return new CramGunBlockEntity(pos, state);
+	}
+}

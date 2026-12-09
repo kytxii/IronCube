@@ -1,6 +1,5 @@
 package net.kyle.ironcube.block;
 
-import net.kyle.ironcube.registry.ModBlocks;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
@@ -14,11 +13,16 @@ import net.minecraft.util.math.Direction;
 import net.minecraft.world.World;
 import net.minecraft.world.WorldAccess;
 import net.minecraft.world.WorldView;
+import java.util.function.Supplier;
 
-/** Invisible upper half that reserves the space the 2-block turret model renders into. */
-public class SamSiteTopBlock extends Block {
-	public SamSiteTopBlock(Settings settings) {
+/** Invisible upper half that reserves the space a 2-block turret model renders into. */
+public class TurretTopBlock extends Block {
+	private final Supplier<Block> base;
+
+	/** base is a supplier because the base block is registered after this one. */
+	public TurretTopBlock(Settings settings, Supplier<Block> base) {
 		super(settings);
+		this.base = base;
 	}
 
 	@Override
@@ -30,7 +34,7 @@ public class SamSiteTopBlock extends Block {
 	@Override
 	protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
 			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-		if (direction == Direction.DOWN && !neighborState.isOf(ModBlocks.SAM_SITE)) return Blocks.AIR.getDefaultState();
+		if (direction == Direction.DOWN && !neighborState.isOf(base.get())) return Blocks.AIR.getDefaultState();
 		return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
 	}
 
@@ -43,12 +47,12 @@ public class SamSiteTopBlock extends Block {
 
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		BlockPos base = pos.down();
-		return world.getBlockState(base).onUse(world, player, hit.withBlockPos(base));
+		BlockPos below = pos.down();
+		return world.getBlockState(below).onUse(world, player, hit.withBlockPos(below));
 	}
 
 	@Override
 	public ItemStack getPickStack(WorldView world, BlockPos pos, BlockState state) {
-		return new ItemStack(ModBlocks.SAM_SITE);
+		return new ItemStack(base.get());
 	}
 }

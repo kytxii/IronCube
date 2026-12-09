@@ -236,7 +236,7 @@ public class SamSiteBlockEntity extends LockableContainerBlockEntity implements 
 	/** Also checked by hoppers, so only firework rockets get in from either side. */
 	@Override
 	public boolean isValid(int slot, ItemStack stack) {
-		return SamSiteScreenHandler.isAmmo(stack);
+		return SamSiteScreenHandler.isFirework(stack);
 	}
 
 	@Override
