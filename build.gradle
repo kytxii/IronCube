@@ -15,6 +15,10 @@ group = project.maven_group
 repositories {
 	maven { url 'https://maven.neoforged.net/releases/' }
 	maven { url 'https://dl.cloudsmith.io/public/geckolib3/geckolib/maven/' }
+	exclusiveContent {
+		forRepository { maven { url 'https://api.modrinth.com/maven' } }
+		filter { includeGroup 'maven.modrinth' }
+	}
 }
 
 dependencies {
@@ -38,6 +42,10 @@ dependencies {
 		forgeRuntimeLibrary "io.github.llamalad7:mixinextras-common:0.5.3"
 	} else if (loader == 'neoforge') {
 		neoForge "net.neoforged:neoforge:${project.neoforge_version}"
+		// Performance mods for dev runs only; they are not dependencies of the mod itself.
+		modLocalRuntime "maven.modrinth:sodium:${project.sodium_version}"
+		modLocalRuntime "maven.modrinth:immediatelyfast:${project.immediatelyfast_version}"
+		modLocalRuntime "maven.modrinth:modernfix:${project.modernfix_version}"
 	}
 
 	// Its POM drags jopt-simple in as a "mod", which duplicates it on Forge's module layer.

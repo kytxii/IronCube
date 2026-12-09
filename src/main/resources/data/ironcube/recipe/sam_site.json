@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "DCD",
+    "BIB",
+    "SSS"
+  ],
+  "key": {
+    "D": { "item": "minecraft:dispenser" },
+    "C": { "item": "minecraft:chest" },
+    "B": { "item": "minecraft:iron_bars" },
+    "I": { "item": "minecraft:iron_block" },
+    "S": { "item": "minecraft:smooth_stone" }
+  },
+  "result": { "id": "ironcube:sam_site" }
+}
