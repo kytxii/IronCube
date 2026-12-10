@@ -1,0 +1,39 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.idle_scan": {
+			"loop": true,
+			"animation_length": 10,
+			"bones": {
+				"head": {
+					"rotation": {
+						"0.0": { "vector": [0, 0, 0] },
+						"2.5": { "vector": [0, -50, 0], "easing": "easeInOutSine" },
+						"7.5": { "vector": [0, 50, 0], "easing": "easeInOutSine" },
+						"10.0": { "vector": [0, 0, 0], "easing": "easeInOutSine" }
+					}
+				},
+				"gun": {
+					"rotation": {
+						"0.0": { "vector": [-10, 0, 0] },
+						"5.0": { "vector": [-20, 0, 0], "easing": "easeInOutSine" },
+						"10.0": { "vector": [-10, 0, 0], "easing": "easeInOutSine" }
+					}
+				}
+			}
+		},
+		"animation.fire_spin": {
+			"loop": true,
+			"animation_length": 0.3,
+			"bones": {
+				"barrels": {
+					"rotation": {
+						"0.0": { "vector": [0, 0, 0] },
+						"0.3": { "vector": [0, 0, 360] }
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}

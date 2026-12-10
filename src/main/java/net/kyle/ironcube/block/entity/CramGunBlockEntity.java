@@ -8,8 +8,10 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.nbt.NbtCompound;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.RegistryWrapper;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -17,16 +19,31 @@ import net.minecraft.sound.SoundCategory;
 import net.minecraft.text.Text;
 import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
+import software.bernie.geckolib.animatable.GeoBlockEntity;
+import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
+import software.bernie.geckolib.animation.PlayState;
+import software.bernie.geckolib.animation.RawAnimation;
+import software.bernie.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
 /** Holds the C-RAM gun's iron nugget ammo, picks the phantom it aims at and shoots it. */
-public class CramGunBlockEntity extends TurretBlockEntity {
+public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
 	/** Firing height above the block origin; to be set from the model's gun pivot in #13. */
 	public static final double HEAD_HEIGHT = 25 / 16.0;
+	/** Barrel spin runs while the gun is firing; the flag is synced so clients can animate it. */
+	private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("animation.fire_spin");
+	private static final RawAnimation IDLE_SCAN = RawAnimation.begin().thenLoop("animation.idle_scan");
+	/** Ticks without a shot before the barrels stop spinning. */
+	private static final int SPIN_HOLD = 5;
+	/** Blocks from the gun pivot to the muzzle: the model's barrel tip is 22 px out. */
+	private static final double MUZZLE_DISTANCE = 22 / 16.0;
 	/** One shot every tick: 20 per second. */
 	private static final float SHOT_DAMAGE = 0.25f;
 	private static final int SHOTS_PER_NUGGET = 10;
@@ -41,6 +58,9 @@ public class CramGunBlockEntity extends TurretBlockEntity {
 	private static final double PARTICLE_RANGE = 128;
 	private static final int IMPACT_SOUND_INTERVAL = 4;
 
+	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
+	private long lastShotTime = Long.MIN_VALUE / 2;
+	private boolean firing;
 	private int shotsLeft;
 	private int shotCount;
 	private final List<Tracer> tracers = new ArrayList<>();
@@ -53,6 +73,7 @@ public class CramGunBlockEntity extends TurretBlockEntity {
 		cramGun.scan(world);
 		cramGun.tryFire(world);
 		cramGun.advanceTracers(world);
+		cramGun.setFiring(world.getTime() - cramGun.lastShotTime < SPIN_HOLD);
 	}
 
 	/** Fires one hitscan shot at the locked target, spending a nugget every SHOTS_PER_NUGGET shots. */
@@ -62,7 +83,7 @@ public class CramGunBlockEntity extends TurretBlockEntity {
 		Vec3d head = getHeadPos();
 		Vec3d aim = target.getBoundingBox().getCenter();
 		Vec3d direction = aim.subtract(head).normalize();
-		Vec3d muzzle = head.add(direction);
+		Vec3d muzzle = head.add(direction.multiply(MUZZLE_DISTANCE));
 		double length = aim.distanceTo(muzzle);
 		// A player as attacker makes the kill count as theirs, which phantom membrane drops require.
 		PlayerEntity owner = world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false);
@@ -71,6 +92,7 @@ public class CramGunBlockEntity extends TurretBlockEntity {
 		target.timeUntilRegen = 0; // otherwise the invulnerability frames after the first hit swallow the rest
 		target.damage(source, SHOT_DAMAGE);
 		target.setVelocity(velocity); // bullets do not push the target around
+		lastShotTime = world.getTime();
 		tracers.add(new Tracer(muzzle, direction, length));
 		world.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CRAM_GUN_SHOOT, SoundCategory.BLOCKS, SOUND_VOLUME, 1);
 		if (++shotCount % IMPACT_SOUND_INTERVAL == 0) {
@@ -121,6 +143,46 @@ public class CramGunBlockEntity extends TurretBlockEntity {
 			}
 		}
 	}
+
+	private void setFiring(boolean firing) {
+		if (firing == this.firing) return;
+		this.firing = firing;
+		if (world != null) world.updateListeners(pos, getCachedState(), getCachedState(), 3);
+	}
+
+	@Override
+	public NbtCompound toInitialChunkDataNbt(RegistryWrapper.WrapperLookup registries) {
+		NbtCompound nbt = super.toInitialChunkDataNbt(registries);
+		nbt.putBoolean("Firing", firing);
+		return nbt;
+	}
+
+	@Override
+	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.readNbt(nbt, registries);
+		if (nbt.contains("Firing")) firing = nbt.getBoolean("Firing");
+	}
+
+	@Override
+	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+		controllers.add(new AnimationController<>(this, "scan", 10,
+			state -> getTarget() == null ? state.setAndContinue(IDLE_SCAN) : PlayState.STOP));
+		controllers.add(new AnimationController<>(this, "spin", 0,
+			state -> firing ? state.setAndContinue(SPIN) : PlayState.STOP));
+	}
+
+	@Override
+	public AnimatableInstanceCache getAnimatableInstanceCache() {
+		return animationCache;
+	}
+
+	//? if forge {
+	/*// The model is 3 blocks tall; don't cull it when only the upper blocks are on screen.
+	@Override
+	public Box getRenderBoundingBox() {
+		return new Box(pos).stretch(0, 2, 0);
+	}
+	*///?}
 
 	private static class Tracer {
 		final Vec3d start, direction;

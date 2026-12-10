@@ -5,6 +5,7 @@ import net.kyle.ironcube.block.entity.CramGunBlockEntity;
 import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModBlocks;
 import net.minecraft.block.Block;
+import net.minecraft.block.BlockRenderType;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.BlockWithEntity;
 import net.minecraft.block.entity.BlockEntity;
@@ -28,6 +29,17 @@ public class CramGunBlock extends TurretBlock {
 	@Override
 	protected Block getTopBlock() {
 		return ModBlocks.CRAM_GUN_TOP;
+	}
+
+	/** The model is 3 blocks tall. */
+	@Override
+	public int getTopBlockCount() {
+		return 2;
+	}
+
+	@Override
+	protected BlockRenderType getRenderType(BlockState state) {
+		return BlockRenderType.INVISIBLE; // drawn by the GeckoLib block entity renderer
 	}
 
 	@Override

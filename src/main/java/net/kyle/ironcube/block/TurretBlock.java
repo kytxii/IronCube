@@ -27,17 +27,26 @@ public abstract class TurretBlock extends BlockWithEntity {
 	/** The invisible block placed above this one. */
 	protected abstract Block getTopBlock();
 
-	/** The turret is 2 blocks tall: refuse placement unless the space above is free. */
+	/** How many invisible top blocks the turret stacks above itself: 1 makes it 2 blocks tall. */
+	public int getTopBlockCount() {
+		return 1;
+	}
+
+	/** Refuse placement unless the whole space above is free. */
 	@Override
 	public BlockState getPlacementState(ItemPlacementContext ctx) {
-		BlockPos above = ctx.getBlockPos().up();
-		if (above.getY() >= ctx.getWorld().getTopY() || !ctx.getWorld().getBlockState(above).canReplace(ctx)) return null;
+		for (int i = 1; i <= getTopBlockCount(); i++) {
+			BlockPos above = ctx.getBlockPos().up(i);
+			if (above.getY() >= ctx.getWorld().getTopY() || !ctx.getWorld().getBlockState(above).canReplace(ctx)) return null;
+		}
 		return super.getPlacementState(ctx);
 	}
 
 	@Override
 	public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
-		world.setBlockState(pos.up(), getTopBlock().getDefaultState(), Block.NOTIFY_ALL);
+		for (int i = 1; i <= getTopBlockCount(); i++) {
+			world.setBlockState(pos.up(i), getTopBlock().getDefaultState(), Block.NOTIFY_ALL);
+		}
 	}
 
 	/** Like a door: losing the top half removes the base (its ammo still drops). */

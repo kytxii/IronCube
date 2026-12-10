@@ -1,5 +1,6 @@
 package net.kyle.ironcube.block.entity;
 
+import net.kyle.ironcube.block.TurretBlock;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntityType;
@@ -68,9 +69,10 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		Vec3d head = getHeadPos();
 		Vec3d aim = target.getBoundingBox().getCenter();
 		if (aim.y < head.y || aim.squaredDistanceTo(head) > RANGE * RANGE) return false;
-		// The head sits inside the turret's own top block, so skip both of its blocks.
+		// The head sits inside the turret's own top block, so skip every block of the turret.
+		int height = getCachedState().getBlock() instanceof TurretBlock turret ? turret.getTopBlockCount() : 1;
 		BlockHitResult hit = BlockView.raycast(head, aim, null, (ignored, blockPos) -> {
-			if (blockPos.equals(pos) || blockPos.equals(pos.up())) return null;
+			if (blockPos.getX() == pos.getX() && blockPos.getZ() == pos.getZ() && blockPos.getY() >= pos.getY() && blockPos.getY() <= pos.getY() + height) return null;
 			BlockState state = world.getBlockState(blockPos);
 			return world.raycastBlock(head, aim, blockPos, state.getCollisionShape(world, blockPos, ShapeContext.absent()), state);
 		}, ignored -> null);

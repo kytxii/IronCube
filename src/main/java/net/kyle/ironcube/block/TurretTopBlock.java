@@ -30,24 +30,31 @@ public class TurretTopBlock extends Block {
 		return BlockRenderType.INVISIBLE;
 	}
 
-	/** Disappears when the base below is gone. */
+	/** The base block below, past any top blocks stacked under this one. */
+	private BlockPos findBase(World world, BlockPos pos) {
+		BlockPos below = pos.down();
+		while (world.getBlockState(below).isOf(this)) below = below.down();
+		return below;
+	}
+
+	/** Disappears when the base, or the top block under it, is gone. */
 	@Override
 	protected BlockState getStateForNeighborUpdate(BlockState state, Direction direction, BlockState neighborState,
 			WorldAccess world, BlockPos pos, BlockPos neighborPos) {
-		if (direction == Direction.DOWN && !neighborState.isOf(base.get())) return Blocks.AIR.getDefaultState();
+		if (direction == Direction.DOWN && !neighborState.isOf(base.get()) && !neighborState.isOf(this)) return Blocks.AIR.getDefaultState();
 		return super.getStateForNeighborUpdate(state, direction, neighborState, world, pos, neighborPos);
 	}
 
 	/** Mining the top breaks the base, which drops the block and its ammo. */
 	@Override
 	public BlockState onBreak(World world, BlockPos pos, BlockState state, PlayerEntity player) {
-		if (!world.isClient) world.breakBlock(pos.down(), !player.isCreative(), player);
+		if (!world.isClient) world.breakBlock(findBase(world, pos), !player.isCreative(), player);
 		return super.onBreak(world, pos, state, player);
 	}
 
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
-		BlockPos below = pos.down();
+		BlockPos below = findBase(world, pos);
 		return world.getBlockState(below).onUse(world, player, hit.withBlockPos(below));
 	}
 

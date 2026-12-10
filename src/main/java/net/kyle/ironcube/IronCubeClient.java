@@ -1,5 +1,6 @@
 package net.kyle.ironcube;
 
+import net.kyle.ironcube.client.CramGunRenderer;
 import net.kyle.ironcube.client.SamRocketRenderer;
 import net.kyle.ironcube.client.SamSiteRenderer;
 import net.kyle.ironcube.platform.PlatformClient;
@@ -17,5 +18,6 @@ public class IronCubeClient {
 		PlatformClient.registerScreen(ModScreenHandlers.CRAM_GUN, AmmoScreen<CramGunScreenHandler>::new);
 		PlatformClient.registerEntityRenderer(ModEntities.SAM_ROCKET, SamRocketRenderer::new);
 		PlatformClient.registerBlockEntityRenderer(ModBlockEntities.SAM_SITE, context -> new SamSiteRenderer());
+		PlatformClient.registerBlockEntityRenderer(ModBlockEntities.CRAM_GUN, context -> new CramGunRenderer());
 	}
 }

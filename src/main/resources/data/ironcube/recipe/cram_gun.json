@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IHI",
+    "BDB",
+    "SXS"
+  ],
+  "key": {
+    "I": { "item": "minecraft:iron_ingot" },
+    "H": { "item": "minecraft:hopper" },
+    "B": { "item": "minecraft:iron_bars" },
+    "D": { "item": "minecraft:dispenser" },
+    "S": { "item": "minecraft:smooth_stone" },
+    "X": { "item": "minecraft:iron_block" }
+  },
+  "result": { "id": "ironcube:cram_gun" }
+}
