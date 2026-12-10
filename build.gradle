@@ -20,6 +20,10 @@ repositories {
 		filter { includeGroup 'maven.modrinth' }
 	}
 	exclusiveContent {
+		forRepository { maven { url 'https://maven.blamejared.com/' } }
+		filter { includeGroup 'mezz.jei' }
+	}
+	exclusiveContent {
 		forRepository { maven { url 'https://maven.terraformersmc.com/releases/' } }
 		filter { includeGroup 'com.terraformersmc' }
 	}
@@ -52,6 +56,9 @@ dependencies {
 		modLocalRuntime "maven.modrinth:sodium:${project.sodium_version}"
 		modLocalRuntime "maven.modrinth:immediatelyfast:${project.immediatelyfast_version}"
 		modLocalRuntime "maven.modrinth:modernfix:${project.modernfix_version}"
+		// From JEI's own maven: its Forge and NeoForge builds share a version number on Modrinth. The jar
+		// already bundles JEI's modules, so pulling them in again would load duplicates.
+		modLocalRuntime("mezz.jei:jei-${mcVersion}-neoforge:${project.jei_version}") { transitive = false }
 	}
 
 	// Its POM drags jopt-simple in as a "mod", which duplicates it on Forge's module layer.

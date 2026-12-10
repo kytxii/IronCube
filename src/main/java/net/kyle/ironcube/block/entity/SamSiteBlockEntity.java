@@ -25,7 +25,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Holds the SAM site's firework rocket ammo and picks the target it aims at. */
+/** Holds the SAM site's Interceptor missiles and picks the target it aims at. */
 public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
 	/** Firing height above the block origin: the model's launcher pitch pivot (25 px). */
 	public static final double HEAD_HEIGHT = 25 / 16.0;
@@ -51,12 +51,12 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		samSite.tryFire(world);
 	}
 
-	/** Launches one rocket at the locked target, spending one firework from the ammo. */
+	/** Launches one rocket at the locked target, spending one missile from the ammo. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || !isAimed() || world.getTime() < nextFireTime || isEmpty() || !canTarget(world, target)) return;
+		if (target == null || !isAimed() || world.getTime() < nextFireTime || !hasAmmo() || !canTarget(world, target)) return;
 		for (ItemStack stack : getHeldStacks()) {
-			if (stack.isEmpty()) continue;
+			if (!isValid(0, stack)) continue;
 			stack.decrement(1);
 			Vec3d head = getHeadPos();
 			Vec3d direction = target.getBoundingBox().getCenter().subtract(head).normalize();
@@ -115,10 +115,10 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	}
 	*///?}
 
-	/** Also checked by hoppers, so only firework rockets get in from either side. */
+	/** Also checked by hoppers, so only Interceptor missiles get in from either side. */
 	@Override
 	public boolean isValid(int slot, ItemStack stack) {
-		return SamSiteScreenHandler.isFirework(stack);
+		return SamSiteScreenHandler.isMissile(stack);
 	}
 
 	@Override

@@ -25,6 +25,8 @@ public class ModItemGroups {
 				.entries((context, entries) -> {
 					entries.add(ModBlocks.SAM_SITE);
 					entries.add(ModBlocks.CRAM_GUN);
+					entries.add(ModItems.INTERCEPTOR_MISSILE);
+					entries.add(ModItems.CRAM_ROUNDS);
 				})
 				.build());
 	}

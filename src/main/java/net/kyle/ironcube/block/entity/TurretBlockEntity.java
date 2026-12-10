@@ -127,8 +127,13 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		return true;
 	}
 
+	/** Whether any slot holds ammo this turret can fire; items it no longer accepts do not count. */
+	protected boolean hasAmmo() {
+		return getHeldStacks().stream().anyMatch(stack -> !stack.isEmpty() && isValid(0, stack));
+	}
+
 	private Entity findTarget(World world) {
-		if (isEmpty()) return null;
+		if (!hasAmmo()) return null;
 		Entity current = getTarget();
 		if (current != null && canTarget(world, current)) return current;
 		Vec3d head = getHeadPos();

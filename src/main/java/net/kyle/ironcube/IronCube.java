@@ -4,6 +4,7 @@ import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModBlocks;
 import net.kyle.ironcube.registry.ModEntities;
 import net.kyle.ironcube.registry.ModItemGroups;
+import net.kyle.ironcube.registry.ModItems;
 import net.kyle.ironcube.registry.ModParticles;
 import net.kyle.ironcube.registry.ModSounds;
 import net.kyle.ironcube.registry.ModScreenHandlers;
@@ -24,6 +25,7 @@ public class IronCube {
 		LOGGER.info("IronCube SAM site initialising");
 		TurretConfig.load();
 		ModBlocks.register();
+		ModItems.register();
 		ModItemGroups.register();
 		ModBlockEntities.register();
 		ModEntities.register();

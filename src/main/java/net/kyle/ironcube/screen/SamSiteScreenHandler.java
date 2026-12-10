@@ -1,17 +1,17 @@
 package net.kyle.ironcube.screen;
 
+import net.kyle.ironcube.registry.ModItems;
 import net.kyle.ironcube.registry.ModScreenHandlers;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import net.minecraft.screen.ArrayPropertyDelegate;
 import net.minecraft.screen.PropertyDelegate;
 
 public class SamSiteScreenHandler extends AmmoScreenHandler {
-	public static boolean isFirework(ItemStack stack) {
-		return stack.isOf(Items.FIREWORK_ROCKET);
+	public static boolean isMissile(ItemStack stack) {
+		return stack.isOf(ModItems.INTERCEPTOR_MISSILE);
 	}
 
 	/** Client side: the slots mirror the server's inventory. */
@@ -25,6 +25,6 @@ public class SamSiteScreenHandler extends AmmoScreenHandler {
 
 	@Override
 	protected boolean isAmmo(ItemStack stack) {
-		return isFirework(stack);
+		return isMissile(stack);
 	}
 }
