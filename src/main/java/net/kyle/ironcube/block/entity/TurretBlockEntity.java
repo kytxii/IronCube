@@ -24,18 +24,21 @@ import net.minecraft.world.BlockView;
 import net.minecraft.world.World;
 import java.util.Comparator;
 
-/** Shared by the 2-block turrets: an ammo inventory, and picking and syncing the phantom they aim at. */
+/** Shared by the turrets: an ammo inventory, picking and syncing the phantom they aim at, and turning to face it. */
 public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 	public static final int SIZE = 5;
 	public static final double RANGE = 48;
 	private static final int SCAN_INTERVAL = 10;
 	private static final int NO_TARGET = -1;
+	/** The furthest the head turns in one tick, on each axis: 9 degrees, so 180 a second. */
+	private static final float TURN_STEP = 9 * MathHelper.RADIANS_PER_DEGREE;
 
 	private DefaultedList<ItemStack> ammo = DefaultedList.ofSize(SIZE, ItemStack.EMPTY);
 	// Entity id, not saved with the world: the first scan after loading finds the target again.
 	private int targetId = NO_TARGET;
-	/** Client-side smoothed aim, in model-space radians. */
-	public final Aim aim = new Aim();
+	// Where the head points, in model-space radians. Both sides turn it the same way, so it is not synced.
+	private float yaw, pitch, lastYaw, lastPitch;
+	private boolean aimed;
 
 	protected TurretBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
 		super(type, pos, state);
@@ -43,6 +46,57 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 
 	/** Firing height above the block origin: the model's gun pitch pivot. */
 	protected abstract double getHeadHeight();
+
+	/** Length of one idle sweep in ticks. */
+	protected abstract int getIdleScanTicks();
+
+	/** How far the idle sweep swings to each side, in degrees. */
+	protected abstract float getIdleScanDegrees();
+
+	public static void clientTick(World world, BlockPos pos, BlockState state, TurretBlockEntity turret) {
+		turret.turn(world);
+	}
+
+	/** Turns the head one step toward the target, or along the idle sweep with no target. */
+	protected void turn(World world) {
+		Entity target = getTarget();
+		float goalYaw, goalPitch;
+		if (target == null) {
+			float phase = world.getTime() % getIdleScanTicks() * MathHelper.TAU / getIdleScanTicks();
+			goalYaw = -getIdleScanDegrees() * MathHelper.RADIANS_PER_DEGREE * MathHelper.sin(phase);
+			goalPitch = (15 - 5 * MathHelper.cos(phase)) * MathHelper.RADIANS_PER_DEGREE;
+		} else {
+			// Model space: the gun front faces -Z at rest.
+			Vec3d d = target.getBoundingBox().getCenter().subtract(getHeadPos());
+			goalYaw = (float) MathHelper.atan2(-d.x, -d.z);
+			goalPitch = MathHelper.clamp((float) MathHelper.atan2(d.y, d.horizontalLength()), 0, MathHelper.HALF_PI);
+		}
+		float yawLeft = wrap(goalYaw - yaw);
+		float pitchLeft = goalPitch - pitch;
+		aimed = target != null && Math.abs(yawLeft) <= TURN_STEP && Math.abs(pitchLeft) <= TURN_STEP;
+		lastYaw = yaw;
+		lastPitch = pitch;
+		yaw = wrap(yaw + MathHelper.clamp(yawLeft, -TURN_STEP, TURN_STEP));
+		pitch += MathHelper.clamp(pitchLeft, -TURN_STEP, TURN_STEP);
+	}
+
+	private static float wrap(float radians) {
+		return MathHelper.wrapDegrees(radians * MathHelper.DEGREES_PER_RADIAN) * MathHelper.RADIANS_PER_DEGREE;
+	}
+
+	/** Whether the last turn brought the head onto the target, so it may fire. */
+	protected boolean isAimed() {
+		return aimed;
+	}
+
+	/** Head yaw between the last tick and this one, for rendering. */
+	public float getHeadYaw(float tickDelta) {
+		return lastYaw + wrap(yaw - lastYaw) * tickDelta;
+	}
+
+	public float getHeadPitch(float tickDelta) {
+		return MathHelper.lerp(tickDelta, lastPitch, pitch);
+	}
 
 	/** Re-picks the target every SCAN_INTERVAL ticks; true on the ticks it did, so callers can act on the fresh target. */
 	protected boolean scan(World world) {
@@ -123,33 +177,6 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		NbtCompound nbt = new NbtCompound();
 		nbt.putInt("Target", targetId);
 		return nbt;
-	}
-
-	/** Eases the rendered aim toward the target so the head turns instead of snapping. */
-	public static class Aim {
-		public float yaw, pitch;
-		private boolean active;
-		private long lastNanos;
-
-		/** Starts from the bones' current (idle) pose the first frame a target appears. */
-		public void follow(float fromYaw, float fromPitch, float toYaw, float toPitch, float rate) {
-			long now = System.nanoTime();
-			if (!active) {
-				yaw = fromYaw;
-				pitch = fromPitch;
-				active = true;
-				lastNanos = now;
-			}
-			float dt = Math.min((now - lastNanos) / 1e9f, 0.1f);
-			lastNanos = now;
-			float t = 1 - (float) Math.exp(-rate * dt);
-			yaw += MathHelper.wrapDegrees((toYaw - yaw) * MathHelper.DEGREES_PER_RADIAN) * MathHelper.RADIANS_PER_DEGREE * t;
-			pitch += (toPitch - pitch) * t;
-		}
-
-		public void reset() {
-			active = false;
-		}
 	}
 
 	@Override

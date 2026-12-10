@@ -32,9 +32,8 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** Controller and trigger names for the launch recoil, fired with triggerAnim (#5). */
 	public static final String FIRE_CONTROLLER = "fire";
 	public static final String LAUNCH_ANIM = "launch";
-	private static final RawAnimation IDLE_SCAN = RawAnimation.begin().thenLoop("animation.idle_scan");
 	private static final RawAnimation LAUNCH = RawAnimation.begin().thenPlay("animation.launch");
-	/** Ticks between launches: 2 seconds, a multiple of SCAN_INTERVAL. */
+	/** Ticks between launches: 2 seconds. */
 	private static final int FIRE_INTERVAL = 40;
 	/** Kills are credited to the nearest player within this many blocks. */
 	private static final double CREDIT_RANGE = 64;
@@ -49,13 +48,15 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	}
 
 	public static void serverTick(World world, BlockPos pos, BlockState state, SamSiteBlockEntity samSite) {
-		if (samSite.scan(world)) samSite.tryFire(world);
+		samSite.scan(world);
+		samSite.turn(world);
+		samSite.tryFire(world);
 	}
 
 	/** Launches one rocket at the locked target, spending one firework from the ammo. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || world.getTime() < nextFireTime) return;
+		if (target == null || !isAimed() || world.getTime() < nextFireTime || isEmpty() || !canTarget(world, target)) return;
 		for (ItemStack stack : getHeldStacks()) {
 			if (stack.isEmpty()) continue;
 			stack.decrement(1);
@@ -83,14 +84,22 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	}
 
 	@Override
+	protected int getIdleScanTicks() {
+		return 160;
+	}
+
+	@Override
+	protected float getIdleScanDegrees() {
+		return 60;
+	}
+
+	@Override
 	protected double getHeadHeight() {
 		return HEAD_HEIGHT;
 	}
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "scan", 10,
-			state -> getTarget() == null ? state.setAndContinue(IDLE_SCAN) : PlayState.STOP));
 		controllers.add(new AnimationController<>(this, FIRE_CONTROLLER, 0, state -> PlayState.STOP)
 			.triggerableAnim(LAUNCH_ANIM, LAUNCH));
 	}

@@ -40,7 +40,6 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	public static final double HEAD_HEIGHT = 25 / 16.0;
 	/** Barrel spin runs while the gun is firing; the flag is synced so clients can animate it. */
 	private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("animation.fire_spin");
-	private static final RawAnimation IDLE_SCAN = RawAnimation.begin().thenLoop("animation.idle_scan");
 	/** Ticks the barrels turn up before the first shot. */
 	private static final int SPIN_UP = 20;
 	/** Ticks without a target before the barrels stop; longer than the scan interval so a new target needs no spin-up. */
@@ -77,6 +76,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 
 	public static void serverTick(World world, BlockPos pos, BlockState state, CramGunBlockEntity cramGun) {
 		cramGun.scan(world);
+		cramGun.turn(world);
 		cramGun.tryFire(world);
 		cramGun.advanceTracers(world);
 		boolean spinning = world.getTime() - cramGun.lastEngagedTime < SPIN_HOLD;
@@ -98,6 +98,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			spinTicks++;
 			return;
 		}
+		if (!isAimed()) return; // the barrels keep spinning while the head swings round
 		loadShot();
 		Vec3d aim = target.getBoundingBox().getCenter();
 		Vec3d direction = aim.subtract(head).normalize();
@@ -182,8 +183,6 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 
 	@Override
 	public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-		controllers.add(new AnimationController<>(this, "scan", 10,
-			state -> getTarget() == null ? state.setAndContinue(IDLE_SCAN) : PlayState.STOP));
 		controllers.add(new AnimationController<>(this, "spin", 0,
 			state -> firing ? state.setAndContinue(SPIN) : PlayState.STOP));
 	}
@@ -211,6 +210,16 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			this.direction = direction;
 			this.length = length;
 		}
+	}
+
+	@Override
+	protected int getIdleScanTicks() {
+		return 200;
+	}
+
+	@Override
+	protected float getIdleScanDegrees() {
+		return 50;
 	}
 
 	@Override

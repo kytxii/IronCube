@@ -2,6 +2,7 @@ package net.kyle.ironcube.block;
 
 import com.mojang.serialization.MapCodec;
 import net.kyle.ironcube.block.entity.CramGunBlockEntity;
+import net.kyle.ironcube.block.entity.TurretBlockEntity;
 import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModBlocks;
 import net.minecraft.block.Block;
@@ -47,9 +48,11 @@ public class CramGunBlock extends TurretBlock {
 		return new CramGunBlockEntity(pos, state);
 	}
 
-	/** Targeting runs on the server only; the client reads the synced target. */
+	/** Targeting and firing run on the server; the client only turns the head toward the synced target. */
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-		return world.isClient ? null : validateTicker(type, ModBlockEntities.CRAM_GUN, CramGunBlockEntity::serverTick);
+		return world.isClient
+			? validateTicker(type, ModBlockEntities.CRAM_GUN, TurretBlockEntity::clientTick)
+			: validateTicker(type, ModBlockEntities.CRAM_GUN, CramGunBlockEntity::serverTick);
 	}
 }

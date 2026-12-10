@@ -2,6 +2,7 @@ package net.kyle.ironcube.block;
 
 import com.mojang.serialization.MapCodec;
 import net.kyle.ironcube.block.entity.SamSiteBlockEntity;
+import net.kyle.ironcube.block.entity.TurretBlockEntity;
 import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModBlocks;
 import net.minecraft.block.Block;
@@ -36,10 +37,12 @@ public class SamSiteBlock extends TurretBlock {
 		return new SamSiteBlockEntity(pos, state);
 	}
 
-	/** Targeting runs on the server only; the client reads the synced target. */
+	/** Targeting and firing run on the server; the client only turns the head toward the synced target. */
 	@Override
 	public <T extends BlockEntity> BlockEntityTicker<T> getTicker(World world, BlockState state, BlockEntityType<T> type) {
-		return world.isClient ? null : validateTicker(type, ModBlockEntities.SAM_SITE, SamSiteBlockEntity::serverTick);
+		return world.isClient
+			? validateTicker(type, ModBlockEntities.SAM_SITE, TurretBlockEntity::clientTick)
+			: validateTicker(type, ModBlockEntities.SAM_SITE, SamSiteBlockEntity::serverTick);
 	}
 
 	@Override
