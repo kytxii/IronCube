@@ -15,7 +15,7 @@ import net.minecraft.text.MutableText;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 
-/** The turrets' five ammo slots on a panel matching the machine, with a sidebar of setting toggles beside it. */
+/** The turrets' twelve ammo slots on a panel matching the machine, with a sidebar of setting toggles beside it. */
 public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 	private static final int BUTTON_SIZE = 20;
 	private static final int BUTTON_STEP = 22;
@@ -27,7 +27,7 @@ public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 	private static final Item[] ICONS = {Items.PHANTOM_MEMBRANE, Items.ZOMBIE_HEAD, Items.PLAYER_HEAD, Items.SHIELD};
 	private static final String[] NAMES = {"phantoms", "hostiles", "players", "team_only"};
 	/** Where the switch faces start in the texture: on, off, then both hovered, 22 apart. */
-	private static final int SWITCH_V = 140;
+	private static final int SWITCH_V = 160;
 	private static final int TEXT_COLOR = 0xE8E8DC;
 	private static final int READOUT_COLOR = 0x6CFF7A;
 
@@ -39,7 +39,7 @@ public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 	public AmmoScreen(T handler, PlayerInventory inventory, Text title) {
 		super(handler, inventory, title);
 		texture = IronCube.id("textures/gui/container/" + Registries.SCREEN_HANDLER.getId(handler.getType()).getPath() + ".png");
-		backgroundHeight = 133;
+		backgroundHeight = 151;
 		titleX = 12;
 		playerInventoryTitleY = backgroundHeight - 94;
 	}

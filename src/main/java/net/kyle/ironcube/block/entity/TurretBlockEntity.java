@@ -36,7 +36,7 @@ import java.util.UUID;
 
 /** Shared by the turrets: an ammo inventory, picking and syncing the target they aim at, and turning to face it. */
 public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
-	public static final int SIZE = 5;
+	public static final int SIZE = 12;
 	public static final double RANGE = 48;
 	private static final int SCAN_INTERVAL = 10;
 	private static final int NO_TARGET = -1;

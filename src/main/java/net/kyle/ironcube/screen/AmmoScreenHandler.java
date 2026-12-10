@@ -9,9 +9,10 @@ import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
 
-/** One row of ammo slots over the player inventory, laid out like the hopper. */
+/** Two rows of six ammo slots over the player inventory. */
 public abstract class AmmoScreenHandler extends ScreenHandler {
-	public static final int SIZE = 5;
+	public static final int SIZE = 12;
+	private static final int COLUMNS = 6;
 	private final Inventory inventory;
 	private final PropertyDelegate settings;
 
@@ -25,7 +26,7 @@ public abstract class AmmoScreenHandler extends ScreenHandler {
 		inventory.onOpen(playerInventory.player);
 
 		for (int i = 0; i < SIZE; i++) {
-			addSlot(new Slot(inventory, i, 44 + i * 18, 20) {
+			addSlot(new Slot(inventory, i, 35 + i % COLUMNS * 18, 20 + i / COLUMNS * 18) {
 				@Override
 				public boolean canInsert(ItemStack stack) {
 					return isAmmo(stack);
@@ -34,11 +35,11 @@ public abstract class AmmoScreenHandler extends ScreenHandler {
 		}
 		for (int row = 0; row < 3; row++) {
 			for (int col = 0; col < 9; col++) {
-				addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, row * 18 + 51));
+				addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, row * 18 + 69));
 			}
 		}
 		for (int col = 0; col < 9; col++) {
-			addSlot(new Slot(playerInventory, col, 8 + col * 18, 109));
+			addSlot(new Slot(playerInventory, col, 8 + col * 18, 127));
 		}
 	}
 
