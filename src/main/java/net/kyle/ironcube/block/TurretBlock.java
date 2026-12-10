@@ -11,6 +11,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemPlacementContext;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.NamedScreenHandlerFactory;
+import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.ItemScatterer;
 import net.minecraft.util.hit.BlockHitResult;
@@ -62,7 +63,11 @@ public abstract class TurretBlock extends BlockWithEntity {
 	@Override
 	protected ActionResult onUse(BlockState state, World world, BlockPos pos, PlayerEntity player, BlockHitResult hit) {
 		if (!world.isClient && world.getBlockEntity(pos) instanceof NamedScreenHandlerFactory menu) {
-			PlatformMenus.open(player, menu, pos);
+			if (menu instanceof TurretBlockEntity turret && !turret.canAccess(player)) {
+				player.sendMessage(Text.translatable("message.ironcube.turret_locked"), true);
+			} else {
+				PlatformMenus.open(player, menu, pos);
+			}
 		}
 		return ActionResult.success(world.isClient);
 	}

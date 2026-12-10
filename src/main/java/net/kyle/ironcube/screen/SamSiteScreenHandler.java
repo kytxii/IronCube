@@ -6,6 +6,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.screen.ArrayPropertyDelegate;
+import net.minecraft.screen.PropertyDelegate;
 
 public class SamSiteScreenHandler extends AmmoScreenHandler {
 	public static boolean isFirework(ItemStack stack) {
@@ -14,11 +16,11 @@ public class SamSiteScreenHandler extends AmmoScreenHandler {
 
 	/** Client side: the slots mirror the server's inventory. */
 	public SamSiteScreenHandler(int syncId, PlayerInventory playerInventory) {
-		this(syncId, playerInventory, new SimpleInventory(SIZE));
+		this(syncId, playerInventory, new SimpleInventory(SIZE), new ArrayPropertyDelegate(TurretSettings.SIZE));
 	}
 
-	public SamSiteScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory) {
-		super(ModScreenHandlers.SAM_SITE, syncId, playerInventory, inventory);
+	public SamSiteScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate settings) {
+		super(ModScreenHandlers.SAM_SITE, syncId, playerInventory, inventory, settings);
 	}
 
 	@Override

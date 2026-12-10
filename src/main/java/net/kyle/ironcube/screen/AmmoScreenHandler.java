@@ -4,6 +4,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.inventory.Inventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.screen.ScreenHandler;
 import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
@@ -12,11 +13,15 @@ import net.minecraft.screen.slot.Slot;
 public abstract class AmmoScreenHandler extends ScreenHandler {
 	public static final int SIZE = 5;
 	private final Inventory inventory;
+	private final PropertyDelegate settings;
 
-	protected AmmoScreenHandler(ScreenHandlerType<?> type, int syncId, PlayerInventory playerInventory, Inventory inventory) {
+	protected AmmoScreenHandler(ScreenHandlerType<?> type, int syncId, PlayerInventory playerInventory, Inventory inventory,
+			PropertyDelegate settings) {
 		super(type, syncId);
 		checkSize(inventory, SIZE);
 		this.inventory = inventory;
+		this.settings = settings;
+		addProperties(settings);
 		inventory.onOpen(playerInventory.player);
 
 		for (int i = 0; i < SIZE; i++) {
@@ -38,6 +43,20 @@ public abstract class AmmoScreenHandler extends ScreenHandler {
 	}
 
 	protected abstract boolean isAmmo(ItemStack stack);
+
+	/** The setting at a TurretSettings index, kept in step with the server. */
+	public boolean getSetting(int index) {
+		return settings.get(index) != 0;
+	}
+
+	/** A screen button flips the setting with its index; only the owner may flip team only. Runs on the server. */
+	@Override
+	public boolean onButtonClick(PlayerEntity player, int id) {
+		if (id < 0 || id > TurretSettings.TEAM_ONLY || !canUse(player)) return false;
+		if (id == TurretSettings.TEAM_ONLY && !getSetting(TurretSettings.VIEWER_IS_OWNER)) return false;
+		settings.set(id, getSetting(id) ? 0 : 1);
+		return true;
+	}
 
 	@Override
 	public boolean canUse(PlayerEntity player) {

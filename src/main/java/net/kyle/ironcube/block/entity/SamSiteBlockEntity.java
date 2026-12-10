@@ -128,6 +128,6 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new SamSiteScreenHandler(syncId, playerInventory, this);
+		return new SamSiteScreenHandler(syncId, playerInventory, this, createSettings(playerInventory.player));
 	}
 }

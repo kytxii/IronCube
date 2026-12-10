@@ -1,6 +1,7 @@
 package net.kyle.ironcube.block.entity;
 
 import net.kyle.ironcube.block.TurretBlock;
+import net.kyle.ironcube.screen.TurretSettings;
 import net.minecraft.block.BlockState;
 import net.minecraft.block.ShapeContext;
 import net.minecraft.block.entity.BlockEntityType;
@@ -20,6 +21,7 @@ import net.minecraft.network.listener.ClientPlayPacketListener;
 import net.minecraft.network.packet.Packet;
 import net.minecraft.network.packet.s2c.play.BlockEntityUpdateS2CPacket;
 import net.minecraft.registry.RegistryWrapper;
+import net.minecraft.screen.PropertyDelegate;
 import net.minecraft.util.collection.DefaultedList;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -52,6 +54,8 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 	private boolean aimed;
 	// Which kinds of target this turret engages.
 	private boolean targetPhantoms = true, targetHostiles, targetPlayers;
+	// Set by the owner to stop anyone outside their team opening the turret.
+	private boolean teamOnly;
 	// Whoever placed the turret; the name is kept to find their team while they are offline.
 	private UUID ownerId;
 	private String ownerName;
@@ -188,6 +192,56 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		return world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false);
 	}
 
+	/** Whether the player may open the turret and use its screen. */
+	public boolean canAccess(PlayerEntity player) {
+		return !teamOnly || isProtected(player);
+	}
+
+	@Override
+	public boolean canPlayerUse(PlayerEntity player) {
+		return super.canPlayerUse(player) && canAccess(player);
+	}
+
+	/** The screen's view of the settings, in TurretSettings order; the last entry says whether this viewer owns the turret. */
+	protected PropertyDelegate createSettings(PlayerEntity viewer) {
+		boolean owner = viewer.getUuid().equals(ownerId);
+		return new PropertyDelegate() {
+			@Override
+			public int get(int index) {
+				boolean value = switch (index) {
+					case TurretSettings.PHANTOMS -> targetPhantoms;
+					case TurretSettings.HOSTILES -> targetHostiles;
+					case TurretSettings.PLAYERS -> targetPlayers;
+					case TurretSettings.TEAM_ONLY -> teamOnly;
+					default -> owner;
+				};
+				return value ? 1 : 0;
+			}
+
+			@Override
+			public void set(int index, int value) {
+				boolean on = value != 0;
+				switch (index) {
+					case TurretSettings.PHANTOMS -> targetPhantoms = on;
+					case TurretSettings.HOSTILES -> targetHostiles = on;
+					case TurretSettings.PLAYERS -> targetPlayers = on;
+					case TurretSettings.TEAM_ONLY -> teamOnly = on;
+					default -> {
+						return;
+					}
+				}
+				markDirty();
+				// Re-pick at once instead of waiting for the next scan.
+				if (world != null && !world.isClient) setTarget(findTarget(world));
+			}
+
+			@Override
+			public int size() {
+				return TurretSettings.SIZE;
+			}
+		};
+	}
+
 	private void setTarget(Entity target) {
 		int id = target == null ? NO_TARGET : target.getId();
 		if (id == targetId) return;
@@ -258,6 +312,7 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		if (nbt.contains("TargetPhantoms")) targetPhantoms = nbt.getBoolean("TargetPhantoms");
 		if (nbt.contains("TargetHostiles")) targetHostiles = nbt.getBoolean("TargetHostiles");
 		if (nbt.contains("TargetPlayers")) targetPlayers = nbt.getBoolean("TargetPlayers");
+		if (nbt.contains("TeamOnly")) teamOnly = nbt.getBoolean("TeamOnly");
 		if (nbt.containsUuid("Owner")) ownerId = nbt.getUuid("Owner");
 		if (nbt.contains("OwnerName")) ownerName = nbt.getString("OwnerName");
 	}
@@ -269,6 +324,7 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		nbt.putBoolean("TargetPhantoms", targetPhantoms);
 		nbt.putBoolean("TargetHostiles", targetHostiles);
 		nbt.putBoolean("TargetPlayers", targetPlayers);
+		nbt.putBoolean("TeamOnly", teamOnly);
 		if (ownerId != null) nbt.putUuid("Owner", ownerId);
 		if (ownerName != null) nbt.putString("OwnerName", ownerName);
 	}

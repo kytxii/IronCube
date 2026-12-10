@@ -238,6 +238,6 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new CramGunScreenHandler(syncId, playerInventory, this);
+		return new CramGunScreenHandler(syncId, playerInventory, this, createSettings(playerInventory.player));
 	}
 }

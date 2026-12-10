@@ -6,6 +6,8 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import net.minecraft.screen.ArrayPropertyDelegate;
+import net.minecraft.screen.PropertyDelegate;
 
 public class CramGunScreenHandler extends AmmoScreenHandler {
 	public static boolean isIronNugget(ItemStack stack) {
@@ -14,11 +16,11 @@ public class CramGunScreenHandler extends AmmoScreenHandler {
 
 	/** Client side: the slots mirror the server's inventory. */
 	public CramGunScreenHandler(int syncId, PlayerInventory playerInventory) {
-		this(syncId, playerInventory, new SimpleInventory(SIZE));
+		this(syncId, playerInventory, new SimpleInventory(SIZE), new ArrayPropertyDelegate(TurretSettings.SIZE));
 	}
 
-	public CramGunScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory) {
-		super(ModScreenHandlers.CRAM_GUN, syncId, playerInventory, inventory);
+	public CramGunScreenHandler(int syncId, PlayerInventory playerInventory, Inventory inventory, PropertyDelegate settings) {
+		super(ModScreenHandlers.CRAM_GUN, syncId, playerInventory, inventory, settings);
 	}
 
 	@Override
