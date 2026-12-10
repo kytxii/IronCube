@@ -34,7 +34,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-/** Holds the C-RAM gun's iron nugget ammo, picks the phantom it aims at and shoots it. */
+/** Holds the C-RAM gun's iron nugget ammo, picks the target it aims at and shoots it. */
 public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
 	/** Firing height above the block origin; to be set from the model's gun pivot in #13. */
 	public static final double HEAD_HEIGHT = 25 / 16.0;
@@ -49,8 +49,6 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** One shot every tick: 20 per second. */
 	private static final float SHOT_DAMAGE = 0.5f;
 	private static final int SHOTS_PER_NUGGET = 10;
-	/** Kills are credited to the nearest player within this many blocks. */
-	private static final double CREDIT_RANGE = 64;
 	/** Volume above 1 widens how far a sound can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
 	private static final float SOUND_VOLUME = 4;
 	/** Particles are sent to every player this close, so tracers show from far away. */
@@ -103,14 +101,14 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		Vec3d aim = target.getBoundingBox().getCenter();
 		Vec3d direction = aim.subtract(head).normalize();
 		Vec3d muzzle = head.add(direction.multiply(MUZZLE_DISTANCE));
-		// A player as attacker makes the kill count as theirs, which phantom membrane drops require.
-		PlayerEntity owner = world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false);
+		PlayerEntity owner = getCreditPlayer(world, target);
 		DamageSource source = owner == null ? world.getDamageSources().generic() : world.getDamageSources().playerAttack(owner);
 		double length = aim.distanceTo(muzzle);
 		Vec3d velocity = target.getVelocity();
 		target.timeUntilRegen = 0; // otherwise the invulnerability frames after the first hit swallow the rest
 		target.damage(source, SHOT_DAMAGE);
 		target.setVelocity(velocity); // bullets do not push the target around
+		target.velocityModified = false; // a player sent the restored velocity would be frozen in place
 		if (shotCount % TRACER_TICKS == 0) tracers.add(new Tracer(muzzle, direction, length));
 		world.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CRAM_GUN_SHOOT, SoundCategory.BLOCKS, SOUND_VOLUME, 1);
 		if (++shotCount % IMPACT_SOUND_INTERVAL == 0) {

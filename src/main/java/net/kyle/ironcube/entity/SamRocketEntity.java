@@ -20,6 +20,7 @@ import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import java.util.function.Predicate;
 
 /** Flies out of a SAM site, curves toward its target and explodes without breaking blocks. */
 public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
@@ -36,6 +37,8 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 
 	// Server only. Rockets are never saved with the world, so this never has to survive a reload.
 	private int targetId = NO_TARGET;
+	/** Entities the blast leaves unhurt; server only, like the target. */
+	private Predicate<Entity> spared = entity -> false;
 	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
 	public SamRocketEntity(EntityType<? extends SamRocketEntity> type, World world) {
@@ -53,6 +56,10 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 		rocket.prevYaw = rocket.getYaw();
 		rocket.prevPitch = rocket.getPitch();
 		return rocket;
+	}
+
+	public void setSpared(Predicate<Entity> spared) {
+		this.spared = spared;
 	}
 
 	@Override
@@ -145,7 +152,7 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 	/** Vanilla explosion damage falloff, scaled down. */
 	private void damageNearby(World world, Explosion explosion, Vec3d at) {
 		double radius = POWER * 2;
-		for (Entity entity : world.getOtherEntities(this, new Box(at, at).expand(radius), e -> !e.isImmuneToExplosion(explosion))) {
+		for (Entity entity : world.getOtherEntities(this, new Box(at, at).expand(radius), e -> !e.isImmuneToExplosion(explosion) && !spared.test(e))) {
 			double distance = Math.sqrt(entity.squaredDistanceTo(at)) / radius;
 			if (distance > 1) continue;
 			double impact = (1 - distance) * Explosion.getExposure(at, entity);

@@ -1,5 +1,6 @@
 package net.kyle.ironcube.block;
 
+import net.kyle.ironcube.block.entity.TurretBlockEntity;
 import net.kyle.ironcube.platform.PlatformMenus;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -44,6 +45,7 @@ public abstract class TurretBlock extends BlockWithEntity {
 
 	@Override
 	public void onPlaced(World world, BlockPos pos, BlockState state, LivingEntity placer, ItemStack stack) {
+		if (placer instanceof PlayerEntity player && world.getBlockEntity(pos) instanceof TurretBlockEntity turret) turret.setOwner(player);
 		for (int i = 1; i <= getTopBlockCount(); i++) {
 			world.setBlockState(pos.up(i), getTopBlock().getDefaultState(), Block.NOTIFY_ALL);
 		}
