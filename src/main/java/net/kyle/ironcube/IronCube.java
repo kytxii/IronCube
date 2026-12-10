@@ -3,6 +3,7 @@ package net.kyle.ironcube;
 import net.kyle.ironcube.registry.ModBlockEntities;
 import net.kyle.ironcube.registry.ModBlocks;
 import net.kyle.ironcube.registry.ModEntities;
+import net.kyle.ironcube.registry.ModItemGroups;
 import net.kyle.ironcube.registry.ModSounds;
 import net.kyle.ironcube.registry.ModScreenHandlers;
 import net.minecraft.util.Identifier;
@@ -21,6 +22,7 @@ public class IronCube {
 	public static void init() {
 		LOGGER.info("IronCube SAM site initialising");
 		ModBlocks.register();
+		ModItemGroups.register();
 		ModBlockEntities.register();
 		ModEntities.register();
 		ModSounds.register();

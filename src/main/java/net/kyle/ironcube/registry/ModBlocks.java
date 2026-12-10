@@ -28,8 +28,7 @@ public class ModBlocks {
 		return PlatformRegistry.register(Registries.BLOCK, IronCube.id(name), block);
 	}
 
+	/** Loading this class registers the blocks and items above; the call just forces that. */
 	public static void register() {
-		PlatformRegistry.addToFunctionalGroup(SAM_SITE);
-		PlatformRegistry.addToFunctionalGroup(CRAM_GUN);
 	}
 }
