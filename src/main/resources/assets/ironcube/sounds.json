@@ -61,5 +61,33 @@
         "attenuation_distance": 64
       }
     ]
+  },
+  "block.cram_gun.spin_up": {
+    "subtitle": "subtitles.ironcube.block.cram_gun.spin_up",
+    "sounds": [
+      {
+        "name": "ironcube:block/cram_gun/spin_up",
+        "volume": 1
+      }
+    ]
+  },
+  "block.cram_gun.shoot": {
+    "subtitle": "subtitles.ironcube.block.cram_gun.shoot",
+    "sounds": [
+      {
+        "name": "ironcube:block/cram_gun/fire",
+        "volume": 1
+      }
+    ]
+  },
+  "block.cram_gun.impact": {
+    "subtitle": "subtitles.ironcube.block.cram_gun.impact",
+    "sounds": [
+      {
+        "name": "ironcube:block/cram_gun/impact",
+        "volume": 1,
+        "attenuation_distance": 32
+      }
+    ]
   }
 }

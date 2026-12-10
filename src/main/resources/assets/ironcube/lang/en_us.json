@@ -1,8 +1,10 @@
 {
+  "itemGroup.ironcube": "IronCube",
   "block.ironcube.sam_site": "SAM Site",
   "container.ironcube.sam_site": "SAM Site",
-  "entity.ironcube.sam_rocket": "SAM Rocket",
-  "subtitles.ironcube.block.sam_site.launch": "SAM site launches",
-  "subtitles.ironcube.entity.sam_rocket.flight": "SAM rocket streaks past",
-  "subtitles.ironcube.entity.sam_rocket.explode": "SAM rocket detonates"
+  "block.ironcube.cram_gun": "C-RAM Gun",
+  "container.ironcube.cram_gun": "C-RAM Gun",
+  "subtitles.ironcube.block.cram_gun.spin_up": "C-RAM gun spins up",
+  "subtitles.ironcube.block.cram_gun.shoot": "C-RAM gun fires",
+  "subtitles.ironcube.block.cram_gun.impact": "C-RAM rounds impact"
 }

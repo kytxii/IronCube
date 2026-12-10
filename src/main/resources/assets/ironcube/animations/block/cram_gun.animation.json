@@ -1,0 +1,18 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"animation.fire_spin": {
+			"loop": true,
+			"animation_length": 0.3,
+			"bones": {
+				"barrels": {
+					"rotation": {
+						"0.0": { "vector": [0, 0, 0] },
+						"0.3": { "vector": [0, 0, 360] }
+					}
+				}
+			}
+		}
+	},
+	"geckolib_format_version": 2
+}
