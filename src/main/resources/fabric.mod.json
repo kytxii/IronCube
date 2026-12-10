@@ -12,7 +12,8 @@
   "environment": "*",
   "entrypoints": {
     "main": ["net.kyle.ironcube.platform.fabric.IronCubeFabric"],
-    "client": ["net.kyle.ironcube.platform.fabric.IronCubeFabricClient"]
+    "client": ["net.kyle.ironcube.platform.fabric.IronCubeFabricClient"],
+    "modmenu": ["net.kyle.ironcube.platform.fabric.IronCubeModMenu"]
   },
   "depends": {
     "fabricloader": ">=0.19.2",

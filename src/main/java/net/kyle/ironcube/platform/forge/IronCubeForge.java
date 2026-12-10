@@ -3,6 +3,7 @@
 
 import net.kyle.ironcube.IronCube;
 import net.kyle.ironcube.IronCubeClient;
+import net.kyle.ironcube.platform.PlatformClient;
 import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
 import net.minecraft.registry.RegistryKeys;
@@ -26,6 +27,7 @@ public class IronCubeForge {
 
 	public IronCubeForge() {
 		MOD_BUS = FMLJavaModLoadingContext.get().getModEventBus();
+		if (FMLEnvironment.dist.isClient()) PlatformClient.registerConfigScreen();
 		// Run common (then client) init on the first RegisterEvent, blocks, then let each
 		// event register its queued entries.
 		MOD_BUS.addListener((RegisterEvent event) -> {

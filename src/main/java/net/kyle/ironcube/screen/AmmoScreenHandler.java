@@ -49,11 +49,21 @@ public abstract class AmmoScreenHandler extends ScreenHandler {
 		return settings.get(index) != 0;
 	}
 
-	/** A screen button flips the setting with its index; only the owner may flip team only. Runs on the server. */
+	/** A target kind the server config has switched off. */
+	public boolean isForbidden(int index) {
+		return index < TurretSettings.TEAM_ONLY && !getSetting(TurretSettings.ALLOWED + index);
+	}
+
+	/** Team only access, for a viewer who does not own the turret. */
+	public boolean isOwnerOnly(int index) {
+		return index == TurretSettings.TEAM_ONLY && !getSetting(TurretSettings.VIEWER_IS_OWNER);
+	}
+
+	/** A screen button flips the setting with its index, unless the viewer may not. Runs on the server. */
 	@Override
 	public boolean onButtonClick(PlayerEntity player, int id) {
 		if (id < 0 || id > TurretSettings.TEAM_ONLY || !canUse(player)) return false;
-		if (id == TurretSettings.TEAM_ONLY && !getSetting(TurretSettings.VIEWER_IS_OWNER)) return false;
+		if (isForbidden(id) || isOwnerOnly(id)) return false;
 		settings.set(id, getSetting(id) ? 0 : 1);
 		return true;
 	}

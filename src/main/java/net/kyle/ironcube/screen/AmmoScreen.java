@@ -5,6 +5,7 @@ import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.ingame.HandledScreen;
 import net.minecraft.client.gui.tooltip.Tooltip;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.render.RenderLayer;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
@@ -43,6 +44,11 @@ public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 		playerInventoryTitleY = backgroundHeight - 94;
 	}
 
+	/** A forbidden kind shows as off whatever the turret has saved. */
+	private boolean isOn(int index) {
+		return handler.getSetting(index) && !handler.isForbidden(index);
+	}
+
 	@Override
 	protected void init() {
 		super.init();
@@ -70,19 +76,26 @@ public class AmmoScreen<T extends AmmoScreenHandler> extends HandledScreen<T> {
 	@Override
 	public void render(DrawContext context, int mouseX, int mouseY, float delta) {
 		for (int i = 0; i < buttons.length; i++) {
-			boolean locked = i == TurretSettings.TEAM_ONLY && !handler.getSetting(TurretSettings.VIEWER_IS_OWNER);
-			buttons[i].active = !locked;
-			MutableText tooltip = Text.translatable(handler.getSetting(i) ? "gui.ironcube.turret.on" : "gui.ironcube.turret.off",
+			boolean forbidden = handler.isForbidden(i);
+			boolean ownerOnly = handler.isOwnerOnly(i);
+			buttons[i].active = !forbidden && !ownerOnly;
+			MutableText tooltip = Text.translatable(isOn(i) ? "gui.ironcube.turret.on" : "gui.ironcube.turret.off",
 				Text.translatable("gui.ironcube.turret." + NAMES[i]));
-			if (locked) tooltip.append("\n").append(Text.translatable("gui.ironcube.turret.owner_only"));
+			if (forbidden) tooltip.append("\n").append(Text.translatable("gui.ironcube.turret.forbidden"));
+			if (ownerOnly) tooltip.append("\n").append(Text.translatable("gui.ironcube.turret.owner_only"));
 			buttons[i].setTooltip(Tooltip.of(tooltip));
 		}
 		super.render(context, mouseX, mouseY, delta);
 		for (int i = 0; i < buttons.length; i++) {
 			// Painted over the vanilla button, which is only there for its clicks and tooltip.
-			int u = (handler.getSetting(i) ? 0 : 22) + (buttons[i].active && buttons[i].isHovered() ? 44 : 0);
+			int u = (isOn(i) ? 0 : 22) + (buttons[i].active && buttons[i].isHovered() ? 44 : 0);
 			context.drawTexture(texture, buttons[i].getX(), buttons[i].getY(), u, SWITCH_V, BUTTON_SIZE, BUTTON_SIZE);
 			context.drawItem(new ItemStack(ICONS[i]), buttons[i].getX() + 2, buttons[i].getY() + 2);
+			if (handler.isForbidden(i)) {
+				// Greyed out, above the item's own depth.
+				context.fill(RenderLayer.getGuiOverlay(), buttons[i].getX() + 1, buttons[i].getY() + 1,
+					buttons[i].getX() + BUTTON_SIZE - 1, buttons[i].getY() + BUTTON_SIZE - 1, 0xB0202020);
+			}
 		}
 		drawMouseoverTooltip(context, mouseX, mouseY);
 	}

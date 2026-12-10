@@ -1,5 +1,6 @@
 package net.kyle.ironcube.block.entity;
 
+import net.kyle.ironcube.TurretConfig;
 import net.kyle.ironcube.block.TurretBlock;
 import net.kyle.ironcube.screen.TurretSettings;
 import net.minecraft.block.BlockState;
@@ -156,9 +157,11 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 
 	/** Whether the target is of a kind this turret is set to engage. */
 	private boolean isWanted(Entity target) {
-		if (target instanceof PhantomEntity) return targetPhantoms;
-		if (target instanceof PlayerEntity player) return targetPlayers && !isProtected(player);
-		return targetHostiles && target instanceof Monster && !isCalm(target);
+		if (target instanceof PhantomEntity) return targetPhantoms && TurretConfig.isAllowed(TurretSettings.PHANTOMS);
+		if (target instanceof PlayerEntity player) {
+			return targetPlayers && TurretConfig.isAllowed(TurretSettings.PLAYERS) && !isProtected(player);
+		}
+		return targetHostiles && TurretConfig.isAllowed(TurretSettings.HOSTILES) && target instanceof Monster && !isCalm(target);
 	}
 
 	/** A neutral monster, such as an enderman or zombified piglin, that is not angry at anyone. */
@@ -202,12 +205,13 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 		return super.canPlayerUse(player) && canAccess(player);
 	}
 
-	/** The screen's view of the settings, in TurretSettings order; the last entry says whether this viewer owns the turret. */
+	/** The screen's view of the settings, in TurretSettings order, with this viewer's ownership and what the server allows. */
 	protected PropertyDelegate createSettings(PlayerEntity viewer) {
 		boolean owner = viewer.getUuid().equals(ownerId);
 		return new PropertyDelegate() {
 			@Override
 			public int get(int index) {
+				if (index >= TurretSettings.ALLOWED) return TurretConfig.isAllowed(index - TurretSettings.ALLOWED) ? 1 : 0;
 				boolean value = switch (index) {
 					case TurretSettings.PHANTOMS -> targetPhantoms;
 					case TurretSettings.HOSTILES -> targetHostiles;

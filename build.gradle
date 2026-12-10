@@ -19,6 +19,10 @@ repositories {
 		forRepository { maven { url 'https://api.modrinth.com/maven' } }
 		filter { includeGroup 'maven.modrinth' }
 	}
+	exclusiveContent {
+		forRepository { maven { url 'https://maven.terraformersmc.com/releases/' } }
+		filter { includeGroup 'com.terraformersmc' }
+	}
 }
 
 dependencies {
@@ -35,6 +39,8 @@ dependencies {
 	if (loader == 'fabric') {
 		modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 		modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+		// Only compiled against: players need Mod Menu just to open the config screen.
+		modCompileOnly "com.terraformersmc:modmenu:${project.modmenu_version}"
 	} else if (loader == 'forge') {
 		forge "net.minecraftforge:forge:${mcVersion}-${project.forge_version}"
 		// GeckoLib jar-in-jars MixinExtras, which Forge dev runs do not unpack.
