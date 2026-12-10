@@ -1,6 +1,7 @@
 package net.kyle.ironcube.block.entity;
 
 import net.kyle.ironcube.registry.ModBlockEntities;
+import net.kyle.ironcube.registry.ModParticles;
 import net.kyle.ironcube.registry.ModSounds;
 import net.kyle.ironcube.screen.CramGunScreenHandler;
 import net.minecraft.block.BlockState;
@@ -40,26 +41,31 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** Barrel spin runs while the gun is firing; the flag is synced so clients can animate it. */
 	private static final RawAnimation SPIN = RawAnimation.begin().thenLoop("animation.fire_spin");
 	private static final RawAnimation IDLE_SCAN = RawAnimation.begin().thenLoop("animation.idle_scan");
-	/** Ticks without a shot before the barrels stop spinning. */
-	private static final int SPIN_HOLD = 5;
+	/** Ticks the barrels turn up before the first shot. */
+	private static final int SPIN_UP = 20;
+	/** Ticks without a target before the barrels stop; longer than the scan interval so a new target needs no spin-up. */
+	private static final int SPIN_HOLD = 20;
 	/** Blocks from the gun pivot to the muzzle: the model's barrel tip is 22 px out. */
 	private static final double MUZZLE_DISTANCE = 22 / 16.0;
 	/** One shot every tick: 20 per second. */
-	private static final float SHOT_DAMAGE = 0.25f;
+	private static final float SHOT_DAMAGE = 0.5f;
 	private static final int SHOTS_PER_NUGGET = 10;
 	/** Kills are credited to the nearest player within this many blocks. */
 	private static final double CREDIT_RANGE = 64;
 	/** Volume above 1 widens how far a sound can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
 	private static final float SOUND_VOLUME = 4;
-	/** Blocks a tracer streak travels each tick. */
-	private static final double TRACER_SPEED = 8;
-	private static final double TRACER_SPACING = 2;
 	/** Particles are sent to every player this close, so tracers show from far away. */
 	private static final double PARTICLE_RANGE = 128;
 	private static final int IMPACT_SOUND_INTERVAL = 4;
+	/** Blocks a tracer streak travels each tick. */
+	private static final double TRACER_SPEED = 8;
+	private static final double TRACER_SPACING = 2;
+	/** Ticks a tracer dot lasts. A new streak starts only this often, so dots never stack on one spot. */
+	public static final int TRACER_TICKS = 4;
 
 	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
-	private long lastShotTime = Long.MIN_VALUE / 2;
+	private long lastEngagedTime = Long.MIN_VALUE / 2;
+	private int spinTicks;
 	private boolean firing;
 	private int shotsLeft;
 	private int shotCount;
@@ -73,33 +79,44 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		cramGun.scan(world);
 		cramGun.tryFire(world);
 		cramGun.advanceTracers(world);
-		cramGun.setFiring(world.getTime() - cramGun.lastShotTime < SPIN_HOLD);
+		boolean spinning = world.getTime() - cramGun.lastEngagedTime < SPIN_HOLD;
+		if (!spinning) cramGun.spinTicks = 0;
+		cramGun.setFiring(spinning);
 	}
 
-	/** Fires one hitscan shot at the locked target, spending a nugget every SHOTS_PER_NUGGET shots. */
+	/** Spins up, then fires one hitscan shot a tick at the locked target, spending a nugget every SHOTS_PER_NUGGET shots. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || !canTarget(world, target) || !loadShot()) return;
+		if (target == null || !canTarget(world, target) || (shotsLeft == 0 && isEmpty())) return;
+		lastEngagedTime = world.getTime();
 		Vec3d head = getHeadPos();
+		if (spinTicks < SPIN_UP) {
+			// One clip as long as the spin-up, with the climb built into it.
+			if (spinTicks == 0) {
+				world.playSound(null, head.x, head.y, head.z, ModSounds.CRAM_GUN_SPIN_UP, SoundCategory.BLOCKS, SOUND_VOLUME, 1);
+			}
+			spinTicks++;
+			return;
+		}
+		loadShot();
 		Vec3d aim = target.getBoundingBox().getCenter();
 		Vec3d direction = aim.subtract(head).normalize();
 		Vec3d muzzle = head.add(direction.multiply(MUZZLE_DISTANCE));
-		double length = aim.distanceTo(muzzle);
 		// A player as attacker makes the kill count as theirs, which phantom membrane drops require.
 		PlayerEntity owner = world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false);
 		DamageSource source = owner == null ? world.getDamageSources().generic() : world.getDamageSources().playerAttack(owner);
+		double length = aim.distanceTo(muzzle);
 		Vec3d velocity = target.getVelocity();
 		target.timeUntilRegen = 0; // otherwise the invulnerability frames after the first hit swallow the rest
 		target.damage(source, SHOT_DAMAGE);
 		target.setVelocity(velocity); // bullets do not push the target around
-		lastShotTime = world.getTime();
-		tracers.add(new Tracer(muzzle, direction, length));
+		if (shotCount % TRACER_TICKS == 0) tracers.add(new Tracer(muzzle, direction, length));
 		world.playSound(null, muzzle.x, muzzle.y, muzzle.z, ModSounds.CRAM_GUN_SHOOT, SoundCategory.BLOCKS, SOUND_VOLUME, 1);
 		if (++shotCount % IMPACT_SOUND_INTERVAL == 0) {
 			world.playSound(null, aim.x, aim.y, aim.z, ModSounds.CRAM_GUN_IMPACT, SoundCategory.BLOCKS, SOUND_VOLUME, 1);
 		}
 		if (world instanceof ServerWorld serverWorld) {
-			sendParticles(serverWorld, ParticleTypes.FLAME, muzzle, 2);
+			sendParticles(serverWorld, ModParticles.CRAM_TRACER, muzzle, 1);
 			sendParticles(serverWorld, ParticleTypes.SMOKE, muzzle, 1);
 			sendParticles(serverWorld, ParticleTypes.SMOKE, aim, 1);
 		}
@@ -128,7 +145,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			Tracer tracer = it.next();
 			double end = Math.min(tracer.travelled + TRACER_SPEED, tracer.length);
 			for (double d = tracer.travelled; d < end; d += TRACER_SPACING) {
-				sendParticles(serverWorld, ParticleTypes.FLAME, tracer.start.add(tracer.direction.multiply(d)), 1);
+				sendParticles(serverWorld, ModParticles.CRAM_TRACER, tracer.start.add(tracer.direction.multiply(d)), 1);
 			}
 			tracer.travelled = end;
 			if (end >= tracer.length) it.remove();
