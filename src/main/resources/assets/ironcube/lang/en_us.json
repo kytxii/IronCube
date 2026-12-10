@@ -6,5 +6,20 @@
   "container.ironcube.cram_gun": "C-RAM Gun",
   "subtitles.ironcube.block.cram_gun.spin_up": "C-RAM gun spins up",
   "subtitles.ironcube.block.cram_gun.shoot": "C-RAM gun fires",
-  "subtitles.ironcube.block.cram_gun.impact": "C-RAM rounds impact"
+  "subtitles.ironcube.block.cram_gun.impact": "C-RAM rounds impact",
+  "gui.ironcube.turret.targeting": "Targeting:",
+  "gui.ironcube.turret.phantoms": "Target phantoms",
+  "gui.ironcube.turret.hostiles": "Target other hostile mobs",
+  "gui.ironcube.turret.players": "Target players",
+  "gui.ironcube.turret.team_only": "Team only access",
+  "gui.ironcube.turret.on": "%s: On",
+  "gui.ironcube.turret.off": "%s: Off",
+  "gui.ironcube.turret.forbidden": "Disabled by the server",
+  "gui.ironcube.turret.owner_only": "Only the owner can change this",
+  "config.ironcube.title": "IronCube Config",
+  "config.ironcube.allow_phantoms": "Turrets may target phantoms: %s",
+  "config.ironcube.allow_hostiles": "Turrets may target other hostiles: %s",
+  "config.ironcube.allow_players": "Turrets may target players: %s",
+  "config.ironcube.server": "set by the server",
+  "message.ironcube.turret_locked": "Only the owner's team can use this turret"
 }

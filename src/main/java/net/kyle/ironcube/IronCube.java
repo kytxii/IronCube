@@ -22,6 +22,7 @@ public class IronCube {
 
 	public static void init() {
 		LOGGER.info("IronCube SAM site initialising");
+		TurretConfig.load();
 		ModBlocks.register();
 		ModItemGroups.register();
 		ModBlockEntities.register();

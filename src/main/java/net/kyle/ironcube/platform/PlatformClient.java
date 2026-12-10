@@ -22,13 +22,19 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.render.block.entity.BlockEntityRendererFactories;
 *///?}
 //? if neoforge {
+import net.kyle.ironcube.client.TurretConfigScreen;
 import net.kyle.ironcube.platform.neoforge.IronCubeNeoForge;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 //?}
 //? if forge {
-/*import net.kyle.ironcube.platform.forge.IronCubeForge;
+/*import net.kyle.ironcube.client.TurretConfigScreen;
+import net.kyle.ironcube.platform.forge.IronCubeForge;
+import net.minecraftforge.client.ConfigScreenHandler;
+import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
@@ -36,6 +42,19 @@ import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 /** Loader-specific client hooks. Only call from client code. */
 public class PlatformClient {
+
+	//? if neoforge {
+	/** Puts a Config button on the mod's entry in the mod list. Fabric uses Mod Menu instead. */
+	public static void registerConfigScreen(ModContainer container) {
+		container.registerExtensionPoint(IConfigScreenFactory.class, (IConfigScreenFactory) (mod, parent) -> new TurretConfigScreen(parent));
+	}
+	//?} else if forge {
+	/*/^* Puts a Config button on the mod's entry in the mod list. Fabric uses Mod Menu instead. ^/
+	public static void registerConfigScreen() {
+		ModLoadingContext.get().registerExtensionPoint(ConfigScreenHandler.ConfigScreenFactory.class,
+			() -> new ConfigScreenHandler.ConfigScreenFactory((minecraft, parent) -> new TurretConfigScreen(parent)));
+	}
+	*///?}
 
 	/** Links a screen handler type to the screen that draws it. */
 	public static <M extends ScreenHandler, U extends Screen & ScreenHandlerProvider<M>> void registerScreen(

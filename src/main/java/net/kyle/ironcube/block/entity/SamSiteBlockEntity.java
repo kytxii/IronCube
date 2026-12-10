@@ -25,7 +25,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** Holds the SAM site's firework rocket ammo and picks the phantom it aims at. */
+/** Holds the SAM site's firework rocket ammo and picks the target it aims at. */
 public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
 	/** Firing height above the block origin: the model's launcher pitch pivot (25 px). */
 	public static final double HEAD_HEIGHT = 25 / 16.0;
@@ -35,8 +35,6 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	private static final RawAnimation LAUNCH = RawAnimation.begin().thenPlay("animation.launch");
 	/** Ticks between launches: 2 seconds. */
 	private static final int FIRE_INTERVAL = 40;
-	/** Kills are credited to the nearest player within this many blocks. */
-	private static final double CREDIT_RANGE = 64;
 	/** Volume above 1 widens how far the launch can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
 	private static final float LAUNCH_SOUND_VOLUME = 4;
 
@@ -64,8 +62,8 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			Vec3d direction = target.getBoundingBox().getCenter().subtract(head).normalize();
 			// Start one block out along the aim so the rocket clears this turret's own blocks.
 			SamRocketEntity rocket = SamRocketEntity.create(world, head.add(direction), direction, target);
-			// A player as owner makes the kill count as theirs, which phantom membrane drops require.
-			rocket.setOwner(world.getClosestPlayer(head.x, head.y, head.z, CREDIT_RANGE, false));
+			rocket.setOwner(getCreditPlayer(world, target));
+			rocket.setSpared(this::isProtected);
 			world.spawnEntity(rocket);
 			// Played twice at once: one sound is capped at full volume and this sample is quiet, so stacking makes it louder.
 			for (int i = 0; i < 2; i++) {
@@ -130,6 +128,6 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 
 	@Override
 	protected ScreenHandler createScreenHandler(int syncId, PlayerInventory playerInventory) {
-		return new SamSiteScreenHandler(syncId, playerInventory, this);
+		return new SamSiteScreenHandler(syncId, playerInventory, this, createSettings(playerInventory.player));
 	}
 }
