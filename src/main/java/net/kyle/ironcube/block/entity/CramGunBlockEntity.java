@@ -34,7 +34,7 @@ import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 
-/** Holds the C-RAM gun's iron nugget ammo, picks the target it aims at and shoots it. */
+/** Holds the C-RAM gun's rounds, picks the target it aims at and shoots it. */
 public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
 	/** Firing height above the block origin; to be set from the model's gun pivot in #13. */
 	public static final double HEAD_HEIGHT = 25 / 16.0;
@@ -48,7 +48,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	private static final double MUZZLE_DISTANCE = 22 / 16.0;
 	/** One shot every tick: 20 per second. */
 	private static final float SHOT_DAMAGE = 0.5f;
-	private static final int SHOTS_PER_NUGGET = 10;
+	private static final int SHOTS_PER_ITEM = 20;
 	/** Volume above 1 widens how far a sound can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
 	private static final float SOUND_VOLUME = 4;
 	/** Particles are sent to every player this close, so tracers show from far away. */
@@ -82,10 +82,10 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		cramGun.setFiring(spinning);
 	}
 
-	/** Spins up, then fires one hitscan shot a tick at the locked target, spending a nugget every SHOTS_PER_NUGGET shots. */
+	/** Spins up, then fires one hitscan shot a tick at the locked target, spending an ammo item every SHOTS_PER_ITEM shots. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || !canTarget(world, target) || (shotsLeft == 0 && isEmpty())) return;
+		if (target == null || !canTarget(world, target) || (shotsLeft == 0 && !hasAmmo())) return;
 		lastEngagedTime = world.getTime();
 		Vec3d head = getHeadPos();
 		if (spinTicks < SPIN_UP) {
@@ -121,13 +121,13 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		}
 	}
 
-	/** Uses up one shot, taking a nugget from the first non-empty slot when the last one is spent; false with no ammo. */
+	/** Uses up one shot, taking an item from the first slot of rounds when the last one is spent; false with no ammo. */
 	private boolean loadShot() {
 		if (shotsLeft == 0) {
 			for (ItemStack stack : getHeldStacks()) {
-				if (stack.isEmpty()) continue;
+				if (!isValid(0, stack)) continue;
 				stack.decrement(1);
-				shotsLeft = SHOTS_PER_NUGGET;
+				shotsLeft = SHOTS_PER_ITEM;
 				markDirty();
 				break;
 			}
@@ -225,10 +225,10 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		return HEAD_HEIGHT;
 	}
 
-	/** Also checked by hoppers, so only iron nuggets get in from either side. */
+	/** Also checked by hoppers, so only C-RAM rounds get in from either side. */
 	@Override
 	public boolean isValid(int slot, ItemStack stack) {
-		return CramGunScreenHandler.isIronNugget(stack);
+		return CramGunScreenHandler.isRounds(stack);
 	}
 
 	@Override

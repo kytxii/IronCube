@@ -5,6 +5,7 @@
   "block.ironcube.cram_gun": "C-RAM Gun",
   "container.ironcube.cram_gun": "C-RAM Gun",
   "item.ironcube.interceptor_missile": "Interceptor Missile",
+  "item.ironcube.cram_rounds": "C-RAM Rounds",
   "subtitles.ironcube.block.cram_gun.spin_up": "C-RAM gun spins up",
   "subtitles.ironcube.block.cram_gun.shoot": "C-RAM gun fires",
   "subtitles.ironcube.block.cram_gun.impact": "C-RAM rounds impact",
