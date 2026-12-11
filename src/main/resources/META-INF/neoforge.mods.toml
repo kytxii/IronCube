@@ -8,7 +8,7 @@ modId = "ironcube"
 version = "${version}"
 displayName = "IronCube"
 authors = "Karlito"
-description = '''A Rust-style SAM site and a C-RAM that shoot phantoms out of the sky, or whatever else you set them on. Overkill QoL.'''
+description = '''Automated defense systems that guard your base and keep phantoms away, and can be configured to attack other hostile mobs and players too.'''
 
 [[dependencies.ironcube]]
 modId = "${loader}"

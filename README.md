@@ -1,6 +1,6 @@
 # IronCube
 
-> A Rust-style SAM site and a C-RAM that shoot phantoms out of the sky, or whatever else you set them on. Overkill QoL.
+> Automated defense systems that guard your base and keep phantoms away, and can be configured to attack other hostile mobs and players too.
 
 ![Minecraft](https://img.shields.io/badge/minecraft-1.21.1-blue)
 ![Loaders](https://img.shields.io/badge/loader-fabric%20%7C%20forge%20%7C%20neoforge-orange)
