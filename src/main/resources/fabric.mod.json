@@ -3,7 +3,7 @@
   "id": "ironcube",
   "version": "${version}",
   "name": "IronCube",
-  "description": "A Rust-style SAM site that shoots phantoms out of the sky. Overkill QoL.",
+  "description": "A Rust-style SAM site and a C-RAM that shoot phantoms out of the sky, or whatever else you set them on. Overkill QoL.",
   "authors": ["Karlito"],
   "contact": {
     "sources": "https://github.com/kytxii/IronCube"

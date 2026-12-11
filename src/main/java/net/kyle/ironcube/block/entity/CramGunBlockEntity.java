@@ -85,7 +85,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** Spins up, then fires one hitscan shot a tick at the locked target, spending an ammo item every SHOTS_PER_ITEM shots. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || !canTarget(world, target) || (shotsLeft == 0 && !hasAmmo())) return;
+		if (target == null || !canTarget(world, target) || !hasAmmo()) return;
 		lastEngagedTime = world.getTime();
 		Vec3d head = getHeadPos();
 		if (spinTicks < SPIN_UP) {
@@ -121,6 +121,12 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 		}
 	}
 
+	/** The shots left in an opened item count, so the last item is fired to the end. */
+	@Override
+	protected boolean hasAmmo() {
+		return shotsLeft > 0 || super.hasAmmo();
+	}
+
 	/** Uses up one shot, taking an item from the first slot of rounds when the last one is spent; false with no ammo. */
 	private boolean loadShot() {
 		if (shotsLeft == 0) {
@@ -134,6 +140,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			if (shotsLeft == 0) return false;
 		}
 		shotsLeft--;
+		markDirty(); // so the shots left in the opened item are saved
 		return true;
 	}
 
@@ -177,6 +184,13 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.readNbt(nbt, registries);
 		if (nbt.contains("Firing")) firing = nbt.getBoolean("Firing");
+		if (nbt.contains("ShotsLeft")) shotsLeft = nbt.getInt("ShotsLeft");
+	}
+
+	@Override
+	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.writeNbt(nbt, registries);
+		nbt.putInt("ShotsLeft", shotsLeft);
 	}
 
 	@Override
