@@ -134,6 +134,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			if (shotsLeft == 0) return false;
 		}
 		shotsLeft--;
+		markDirty(); // so the shots left in the opened item are saved
 		return true;
 	}
 
@@ -177,6 +178,13 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	protected void readNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
 		super.readNbt(nbt, registries);
 		if (nbt.contains("Firing")) firing = nbt.getBoolean("Firing");
+		if (nbt.contains("ShotsLeft")) shotsLeft = nbt.getInt("ShotsLeft");
+	}
+
+	@Override
+	protected void writeNbt(NbtCompound nbt, RegistryWrapper.WrapperLookup registries) {
+		super.writeNbt(nbt, registries);
+		nbt.putInt("ShotsLeft", shotsLeft);
 	}
 
 	@Override
