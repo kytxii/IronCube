@@ -24,6 +24,9 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import java.util.Collections;
+import java.util.Set;
+import java.util.WeakHashMap;
 
 /** Holds the SAM site's Interceptor missiles and picks the target it aims at. */
 public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEntity {
@@ -38,6 +41,9 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** Volume above 1 widens how far the launch can be heard: 16 blocks per 1.0, so 4 reaches about 64. */
 	private static final float LAUNCH_SOUND_VOLUME = 4;
 
+	/** Every SAM site that has ticked on the server; weak, so unloaded ones drop out on their own. */
+	private static final Set<SamSiteBlockEntity> SITES = Collections.newSetFromMap(new WeakHashMap<>());
+
 	private long nextFireTime;
 	private final AnimatableInstanceCache animationCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -46,9 +52,16 @@ public class SamSiteBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	}
 
 	public static void serverTick(World world, BlockPos pos, BlockState state, SamSiteBlockEntity samSite) {
+		SITES.add(samSite);
 		samSite.scan(world);
 		samSite.turn(world);
 		samSite.tryFire(world);
+	}
+
+	/** SAM sites split targets between them. */
+	@Override
+	protected boolean isClaimed(Entity target) {
+		return SITES.stream().anyMatch(site -> site != this && !site.isRemoved() && site.getTarget() == target);
 	}
 
 	/** Launches one rocket at the locked target, spending one missile from the ammo. */

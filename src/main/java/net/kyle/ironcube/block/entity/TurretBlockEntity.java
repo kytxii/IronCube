@@ -135,12 +135,20 @@ public abstract class TurretBlockEntity extends LockableContainerBlockEntity {
 	private Entity findTarget(World world) {
 		if (!hasAmmo()) return null;
 		Entity current = getTarget();
-		if (current != null && canTarget(world, current)) return current;
+		boolean keep = current != null && canTarget(world, current);
+		if (keep && !isClaimed(current)) return current;
 		Vec3d head = getHeadPos();
-		return world.getEntitiesByClass(LivingEntity.class, new Box(head, head).expand(RANGE), entity -> canTarget(world, entity))
+		Entity best = world.getEntitiesByClass(LivingEntity.class, new Box(head, head).expand(RANGE), entity -> canTarget(world, entity))
 			.stream()
-			.min(Comparator.comparingDouble(entity -> entity.squaredDistanceTo(head)))
+			.min(Comparator.comparing((LivingEntity entity) -> isClaimed(entity)).thenComparingDouble(entity -> entity.squaredDistanceTo(head)))
 			.orElse(null);
+		// A shared target is only dropped for a free one, so turrets do not swap back and forth.
+		return keep && (best == null || isClaimed(best)) ? current : best;
+	}
+
+	/** Whether another turret has already taken this target, so a free one is preferred. */
+	protected boolean isClaimed(Entity target) {
+		return false;
 	}
 
 	/** A wanted kind, in range, no more than 20 degrees below the horizon, and in line of sight from the head. */

@@ -157,6 +157,7 @@ public class SamRocketEntity extends ProjectileEntity implements GeoEntity {
 			if (distance > 1) continue;
 			double impact = (1 - distance) * Explosion.getExposure(at, entity);
 			float damage = (float) ((impact * impact + impact) / 2 * 7 * radius + 1) * DAMAGE_SCALE;
+			entity.timeUntilRegen = 0; // rockets landing together would otherwise count only once
 			entity.damage(world.getDamageSources().explosion(explosion), damage);
 		}
 	}
