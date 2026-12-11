@@ -85,7 +85,7 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 	/** Spins up, then fires one hitscan shot a tick at the locked target, spending an ammo item every SHOTS_PER_ITEM shots. */
 	private void tryFire(World world) {
 		Entity target = getTarget();
-		if (target == null || !canTarget(world, target) || (shotsLeft == 0 && !hasAmmo())) return;
+		if (target == null || !canTarget(world, target) || !hasAmmo()) return;
 		lastEngagedTime = world.getTime();
 		Vec3d head = getHeadPos();
 		if (spinTicks < SPIN_UP) {
@@ -119,6 +119,12 @@ public class CramGunBlockEntity extends TurretBlockEntity implements GeoBlockEnt
 			sendParticles(serverWorld, ParticleTypes.SMOKE, muzzle, 1);
 			sendParticles(serverWorld, ParticleTypes.SMOKE, aim, 1);
 		}
+	}
+
+	/** The shots left in an opened item count, so the last item is fired to the end. */
+	@Override
+	protected boolean hasAmmo() {
+		return shotsLeft > 0 || super.hasAmmo();
 	}
 
 	/** Uses up one shot, taking an item from the first slot of rounds when the last one is spent; false with no ammo. */
